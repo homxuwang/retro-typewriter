@@ -58,3 +58,13 @@
   - 最低系统版本：`iOS 17.0`
   - 默认建议 Bundle ID：`com.homxuwang.retrotypewriter`（可在 Phase 1 启动前按你的 Apple Developer Team 调整）
   - MVP 阶段所有基础核心与首批素材开放体验，代码层面预留 `EntitlementService` + StoreKit 2 接口（Phase 6 正式启用一次性买断 Pro，建议 \$6.99–\$9.99，永不锁死用户既有日记）。
+
+## ADR-010：编辑器采用显式 TextKit 1 (`NSLayoutManager`) 锁定 `InkOverlayView` 像素对齐
+- **日期**：2026-12-01 | **状态**：已采纳（Phase 1 实装）
+- **决策**：`InkBackedTypewriterTextView` 显式构造 `NSTextStorage + NSLayoutManager + NSTextContainer`（TextKit 1），将已提交字符前景色设为 `.clear`、IME `markedTextStyle` 设为可见下划线油墨色，由 `InkOverlayView` 仅枚举可见视口内的 `lineFragment` 并通过 `NSLayoutManager.location(forGlyphAt:)` 获取精确基线，调用 `InkRenderEngine.drawDeterministicLine(...)` 绘制确定性油墨。
+- **理由**：避免 TextKit 2 隐式降级或双排版漂移，实现光标、选区高亮、中文拼音下划线与确定性油墨的 0px 对齐，并天然支持 10,000+ 字符视口裁剪。
+
+## ADR-011：`SoundEngine` 内置物理建模 PCM 合成基线并支持真实录音无缝热替换
+- **日期**：2026-12-01 | **状态**：已采纳（Phase 1 实装）
+- **决策**：在真实录制音效包入库前，`MechanicalSoundSynthesizer` 于启动期预生成 6 组略有差异的按键、空格、退格、回车、黄铜铃声、卷纸与退纸 PCM 缓冲；若 `Resources/Sounds/` 中存在 `key_01..06.caf/.wav` 等真实采样，`TypewriterSoundEngine` 自动优先解码替换。
+- **理由**：保证 Phase 1 开箱即具备零版权风险、低延迟、可重叠播放的真实感机械音效体验，且后续升级工作室录音零代码改动。

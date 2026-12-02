@@ -19,11 +19,11 @@
 
 | 字体名称 | 拟定用途 | 来源 / 版权方 | 许可证 | 商业 App 嵌入 | 合规义务 | 当前状态 |
 |---|---|---|---|---|---|---|
-| **Courier Prime** | 作品正文：经典等宽打字机（拉丁） | Quote-Unquote Apps (`github.com/quoteunquoteapps/CourierPrime`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 打包附带 `OFL.txt` 版权声明；不可单独转售字体文件。 | 候选待下载 |
-| **Special Elite** | 作品正文：做旧油墨打字机（拉丁） | Astigmatic / Google Fonts (`fonts.google.com/specimen/Special+Elite`) | **Apache License 2.0** | 允许 | 打包附带 Apache-2.0 许可证与 NOTICE（如有）。 | 候选待下载 |
-| **Noto Serif SC**（Regular 单字重或子集） | 作品正文 / 文艺标题：中文字体（宋体书卷感） | Google / Adobe (`notofonts.github.io`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 打包附带 `OFL.txt` 版权声明。体积控制见 `DECISIONS.md`。 | 候选待下载 |
-| **LXGW WenKai / LXGW WenKai Lite（霞鹜文楷）** | 作品正文：文艺手写楷体中文方案 | LXGW (`github.com/lxgw/LxgwWenKai`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 打包附带 `OFL.txt` 版权声明；推荐采用 Lite 或 Regular 单字重控制安装包体积。 | 候选待下载 |
-| **Apple 系统字体**（New York `.serif`、SF Pro、PingFang SC、Courier New） | UI 标题/正文与系统级 CJK/生僻字兜底回退 | Apple Inc. (iOS SDK 内置) | Apple iOS SDK 许可 | 允许（系统调用，不可提取外发） | 仅在 iOS 运行时调用，不复制字体文件入仓。 | 默认启用 |
+| **Courier Prime** | 作品正文：经典等宽打字机（拉丁） | Quote-Unquote Apps (`github.com/quoteunquoteapps/CourierPrime`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 已附带 `RetroTypewriter/Resources/Fonts/CourierPrime-OFL.txt` 并随 App 打包；不可单独转售字体文件。 | **已入库 (Phase 1)** |
+| **Special Elite** | 作品正文：做旧油墨打字机（拉丁） | Astigmatic / Google Fonts (`fonts.google.com/specimen/Special+Elite`) | **Apache License 2.0** | 允许 | 打包附带 Apache-2.0 许可证与 NOTICE（如有）。 | 候选待下载 (Phase 4) |
+| **Noto Serif SC**（Regular 单字重或子集） | 作品正文 / 文艺标题：中文字体（宋体书卷感） | Google / Adobe (`notofonts.github.io`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 打包附带 `OFL.txt` 版权声明。体积控制见 `DECISIONS.md`。 | 候选待下载 (Phase 4，Phase 1 先采用系统宋体/苹方级联) |
+| **LXGW WenKai / LXGW WenKai Lite（霞鹜文楷）** | 作品正文：文艺手写楷体中文方案 | LXGW (`github.com/lxgw/LxgwWenKai`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 打包附带 `OFL.txt` 版权声明；推荐采用 Lite 或 Regular 单字重控制安装包体积。 | 候选待下载 (Phase 4) |
+| **Apple 系统字体**（New York `.serif`、SF Pro、PingFang SC、Songti SC、Courier New） | UI 标题/正文与系统级 CJK/生僻字兜底回退 | Apple Inc. (iOS SDK 内置) | Apple iOS SDK 许可 | 允许（系统调用，不可提取外发） | 仅在 iOS 运行时调用，不复制字体文件入仓。 | **已启用 (Phase 1)** |
 
 ---
 
@@ -38,16 +38,14 @@
 
 ---
 
-## 4. 音效与视觉素材清单（待 Phase 1 / Phase 4 实装登记）
-
-> 当前 Phase 0 仓库尚未合入任何音频、位图或字体二进制文件。后续引入每项外部资源时，按以下模板逐条追加：
+## 4. 音效与视觉素材清单（Phase 1 更新）
 
 | 资源 ID | 类型 | 文件路径 | 来源与作者 | 许可证 / 购买凭证 | 商业用途确认 | 引入阶段 |
 |---|---|---|---|---|---|---|
-| *(待填)* `sfx_classic_key_01..06` | 音频 (WAV/CAF) | `Resources/Sounds/Classic/` | 待自录或采购 CC0 / 商业免版税音效包 | 待登记（推荐 CC0 或自录原创） | 待核查 | Phase 1 |
-| *(待填)* `sfx_classic_space / backspace / return / bell / platen / eject` | 音频 (WAV/CAF) | `Resources/Sounds/Classic/` | 待自录或采购 CC0 / 商业免版税音效包 | 待登记 | 待核查 | Phase 1 |
-| *(待填)* `tex_paper_grain_*` | 纹理图 | `Resources/Themes/Papers/` | 原创程序生成或 CC0 纸张扫描 | 原创 / CC0 | 待核查 | Phase 1 / 4 |
-| *(待填)* `art_mood_*`, `art_weather_*`, `art_stamp_*`, `art_seal_*`, `art_sticker_*` | 矢量/插画 | `Resources/Assets.xcassets/` | 100% 原创定制（SVG/PDF/PNG） | 自有版权 | 原创 | Phase 2 – 4 |
+| `sound_classic_mechanical` (内置物理建模基线) | 程序合成 PCM 音频 | `RetroTypewriter/Engines/SoundEngine/MechanicalSoundSynthesizer.swift` | 项目原创代码合成 | 原创自有 | 允许（后续可将真实录音 `key_01..06.caf` 等直接放入 `Resources/Sounds/` 无缝替换） | **已实现 (Phase 1)** |
+| `CourierPrime-Regular.ttf` / `CourierPrime-Italic.ttf` | TrueType 字体 | `RetroTypewriter/Resources/Fonts/` | Quote-Unquote Apps | SIL OFL 1.1（附 `CourierPrime-OFL.txt`） | 允许 | **已入库 (Phase 1)** |
+| *(待替换)* `sfx_classic_key_01..06` 等真实录音包 | 音频 (WAV/CAF) | `RetroTypewriter/Resources/Sounds/` | 待自录或采购 CC0 / 商业免版税真实机械录音包 | 待登记 | 待核查 | Phase 1 终验 / Phase 4 |
+| *(待制作)* `art_mood_*`, `art_weather_*`, `art_stamp_*`, `art_seal_*`, `art_sticker_*` | 矢量/插画 | `RetroTypewriter/Resources/Assets.xcassets/` | 100% 原创定制（SVG/PDF/PNG） | 自有版权 | 原创 | Phase 2 – 4 |
 
 ---
 
