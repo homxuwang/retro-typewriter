@@ -1,0 +1,22 @@
+[
+  {
+    "id": "font_classic_typewriter",
+    "type": "font",
+    "localizedNameKey": "theme.font.classic_typewriter",
+    "version": "1.0.0",
+    "author": "Quote-Unquote Apps / System CJK",
+    "license": "SIL OFL 1.1",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "primaryLatinPostScriptName": "CourierPrime-Regular",
+    "fallbackLatinPostScriptName": "CourierNewPSMT",
+    "cjkFallbackPostScriptNames": [
+      "STSongti-SC-Regular",
+      "SongtiSC-Regular",
+      "PingFangSC-Regular"
+    ],
+    "defaultPointSize": 17.0,
+    "lineSpacing": 10.0
+  }
+]

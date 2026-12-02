@@ -1,0 +1,264 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "app.name" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Retro Typewriter" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复古打字机" } }
+      }
+    },
+    "editor.placeholder" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Begin typing on fresh paper..." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在新纸上，敲下第一行字……" } }
+      }
+    },
+    "editor.title.placeholder" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Untitled Page" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无题手稿" } }
+      }
+    },
+    "editor.status.saved" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已保存" } }
+      }
+    },
+    "editor.status.saving" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saving..." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "保存中…" } }
+      }
+    },
+    "editor.status.error" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save Failed" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "保存失败" } }
+      }
+    },
+    "editor.action.new_page" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New Page" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新纸页" } }
+      }
+    },
+    "editor.action.pages" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pages" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "手稿箱" } }
+      }
+    },
+    "editor.action.export" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导出" } }
+      }
+    },
+    "editor.action.customize" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Typewriter Settings" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打字机设置" } }
+      }
+    },
+    "editor.action.done" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "完成" } }
+      }
+    },
+    "editor.action.cancel" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "取消" } }
+      }
+    },
+    "editor.action.delete" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除" } }
+      }
+    },
+    "editor.keyboard.system" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "System Keyboard" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统键盘" } }
+      }
+    },
+    "editor.keyboard.retro" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mechanical (EN)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复古机械键盘（英文）" } }
+      }
+    },
+    "editor.mode.normal" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Standard Mode" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "普通模式" } }
+      }
+    },
+    "editor.mode.realistic" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Realistic Typewriter Mode" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "真实打字机模式" } }
+      }
+    },
+    "editor.mode.realistic.hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Backspace strikes through letters instead of erasing." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退格将改为划除字符，保留纸面修改痕迹。" } }
+      }
+    },
+    "settings.section.paper" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paper" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "纸张" } }
+      }
+    },
+    "settings.section.ink" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ink Ribbon" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "色带油墨" } }
+      }
+    },
+    "settings.section.experience" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Typing Feel" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打字体验" } }
+      }
+    },
+    "settings.sound.toggle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mechanical Sound" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "机械敲击音效" } }
+      }
+    },
+    "settings.sound.volume" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sound Volume" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音效音量" } }
+      }
+    },
+    "settings.haptics.toggle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tactile Haptics" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "机械触觉反馈" } }
+      }
+    },
+    "export.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export Preview" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导出预览" } }
+      }
+    },
+    "export.action.share" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share PNG" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "分享高清图" } }
+      }
+    },
+    "export.action.save_photos" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save to Photos" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "保存到相册" } }
+      }
+    },
+    "export.saved.success" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved to Photos" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已保存至系统相册" } }
+      }
+    },
+    "export.saved.denied" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Please allow Photos access in Settings to save images." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "请在系统设置中开启相册权限后再保存图片。" } }
+      }
+    },
+    "drafts.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved Pages" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "本地手稿" } }
+      }
+    },
+    "drafts.delete.confirm.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete this page?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "确定删除这篇手稿吗？" } }
+      }
+    },
+    "drafts.delete.confirm.message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This action cannot be undone." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除后无法恢复。" } }
+      }
+    },
+    "theme.typewriter.classic_black" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Classic Black" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "经典黑" } }
+      }
+    },
+    "theme.paper.ivory_plain" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warm Ivory" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暖象牙素纸" } }
+      }
+    },
+    "theme.paper.cream_lined" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cream Lined" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "奶油横线纸" } }
+      }
+    },
+    "theme.ink.classic_black" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Classic Black" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "经典炭黑" } }
+      }
+    },
+    "theme.ink.faded_black" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Faded Black" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "褪色旧墨" } }
+      }
+    },
+    "theme.ink.vintage_blue" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Vintage Blue" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复古蓝墨" } }
+      }
+    },
+    "theme.ink.burgundy_red" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Burgundy Red" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "酒红印墨" } }
+      }
+    },
+    "theme.ink.sepia_brown" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sepia Brown" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "焦茶棕墨" } }
+      }
+    },
+    "theme.font.classic_typewriter" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Classic Typewriter" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "经典打字机" } }
+      }
+    },
+    "a11y.return_lever" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Carriage Return Lever" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "回车拨杆" } }
+      }
+    },
+    "a11y.switch_keyboard" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Switch Keyboard Mode" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "切换键盘模式" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

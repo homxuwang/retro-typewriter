@@ -1,0 +1,29 @@
+[
+  {
+    "id": "tw_classic_black",
+    "type": "typewriter",
+    "localizedNameKey": "theme.typewriter.classic_black",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "chassisPrimaryHex": "#2A2827",
+    "chassisSecondaryHex": "#1C1A19",
+    "chassisHighlightHex": "#474340",
+    "metalTrimHex": "#C8C2B8",
+    "platenHex": "#201E1D",
+    "accentStripeHex": "#894D53",
+    "keycapStyle": "vintageRoundRing",
+    "keycapFillHex": "#242220",
+    "keycapRingHex": "#C7C1B7",
+    "keycapLegendHex": "#F5EFE3",
+    "soundPackID": "sound_classic_mechanical",
+    "defaultPaperID": "paper_ivory_plain",
+    "defaultInkID": "ink_classic_black",
+    "strikeStiffness": 520.0,
+    "strikeDamping": 28.0,
+    "pitchShiftCents": 0.0
+  }
+]

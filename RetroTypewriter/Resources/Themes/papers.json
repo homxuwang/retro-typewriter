@@ -1,0 +1,38 @@
+[
+  {
+    "id": "paper_ivory_plain",
+    "type": "paper",
+    "localizedNameKey": "theme.paper.ivory_plain",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "backgroundHex": "#FFF9EE",
+    "darkModeBackgroundHex": "#EFE7D8",
+    "ruleStyle": "none",
+    "ruleColorHex": "#E4D7C1",
+    "marginLineColorHex": "#D7B4B4",
+    "grainOpacity": 0.06,
+    "vignetteStrength": 0.04
+  },
+  {
+    "id": "paper_cream_lined",
+    "type": "paper",
+    "localizedNameKey": "theme.paper.cream_lined",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "backgroundHex": "#FBF4E4",
+    "darkModeBackgroundHex": "#EAE1CF",
+    "ruleStyle": "lined",
+    "ruleColorHex": "#E4D7C1",
+    "marginLineColorHex": "#D9A8A8",
+    "grainOpacity": 0.07,
+    "vignetteStrength": 0.06
+  }
+]
