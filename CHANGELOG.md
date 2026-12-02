@@ -18,7 +18,7 @@
 - 实现 `DocumentRenderEngine` 离线高清 PNG 导出与 `Features/Editor`（编辑器主界面、设置抽屉、手稿箱切换/删除确认、导出预览与相册/系统分享）。
 - 新增 5 套 XCTest 单元测试与 XCUITest 基线。
 #### Fixed
-- 根据首次 macOS CI（Run `46814912921`）真实 Xcode 编译反馈，修复 `HapticEngine.swift` 中 `CHHapticEngine.makePlayer(with:)` 参数标签（已本地提交，待推送重跑 CI）。
+- 修复 `HapticEngine.swift` 中 `CHHapticEngine.makePlayer(with:)` 参数标签；第二轮 GitHub Actions `macos-15`（Xcode 16.4 / iPhoneSimulator 18.5 SDK，Run `#46820009203`）0 警告编译通过且 13/13 单元测试全部通过（`TEST SUCCEEDED`）。
 
 ### Phase 0 — 产品与技术设计 (2026-12-01)
 #### Added

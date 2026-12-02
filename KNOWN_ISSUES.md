@@ -8,8 +8,8 @@
 
 | ID | 级别 | 描述 | 影响范围 | 缓解 / 解决路径 |
 |---|---|---|---|---|
-| **KI-001** | 高（环境约束） | 当前云端沙箱为 Ubuntu 24.04 Linux，未安装 Xcode、Swift SDK 或 iOS Simulator，无法在当前容器本地执行 `xcodebuild` / XCTest / XCUITest。 | Phase 1 – Phase 5 的编译、运行与测试验证 | 已接入 GitHub Actions `macos-15` CI 自动编译与跑测，结合开发者本机 Mac + 真机进行体验与视觉验收。 |
-| **KI-006** | 高（当前推送阻塞） | 推送 Phase 1 修复提交 `0bac110` 时，GitHub 返回 `HTTP 403: You must verify your email address (https://github.com/settings/emails)`，导致修复后的提交暂未推送以触发第二轮 macOS CI 单元测试验证。 | Phase 1 CI 绿灯复验 | 请开发者在 GitHub 账号设置完成邮箱验证后通知重新 `git push`（或本机拉取后直接运行 `xcodegen generate` 与 Xcode 测试）。 |
+| **KI-001** | 高（环境约束） | 当前云端沙箱为 Ubuntu 24.04 Linux，未安装 Xcode、Swift SDK 或 iOS Simulator，无法在当前容器本地执行 `xcodebuild` / XCTest / XCUITest。 | Phase 1 – Phase 5 的编译、运行与测试验证 | 已接入 GitHub Actions `macos-15` CI（Xcode 16.4）自动编译与跑测，Run `#46820009203` 已实测绿灯通过，并结合开发者本机 Mac + 真机进行体验与视觉验收。 |
+| **KI-006** | 已解决 | GitHub 账号邮箱验证完成，`git push` 403 限制已解除，Run `#46820009203` 已全绿通过。 | — | 已关闭（2026-12-01）。 |
 
 ---
 
