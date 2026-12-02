@@ -160,7 +160,7 @@ final class TypewriterHapticEngine {
         do {
             try chEngine.start()
             let pattern = try CHHapticPattern(events: events, parameters: [])
-            let player = try chEngine.makePlayer(withPattern: pattern)
+            let player = try chEngine.makePlayer(with: pattern)
             try player.start(atTime: CHHapticTimeImmediate)
             return true
         } catch {
