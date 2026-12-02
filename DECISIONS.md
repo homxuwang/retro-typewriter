@@ -1,0 +1,60 @@
+# DECISIONS.md — 产品与技术架构决策记录 (ADR)
+
+本文件记录 Phase 0 及后续阶段中所有关键架构决策与合理默认值。凡标注“待确认”的默认值，均可在人工验收时调整。
+
+---
+
+## ADR-001：Linux 云端沙箱与 iOS 编译测试双闭环方案
+- **日期**：2026-12-01 | **状态**：待人工确认
+- **背景**：当前云端开发沙箱为 Ubuntu 24.04 Linux，无法运行 macOS Xcode、iOS SDK 或 iOS Simulator。
+- **决策**：
+  1. 自 Phase 1 起采用 `XcodeGen` (`project.yml`) 声明式维护工程结构，避免手工编辑 `.pbxproj` 引发冲突；
+  2. 推荐配置 GitHub Actions `macos-15` CI 自动运行 `xcodegen generate` + `xcodebuild build-for-testing` + Simulator 单元测试；
+  3. 手感、中文输入法、Core Haptics、音频延迟、60 FPS 动画与真机视觉体验统一由开发者在本机 Mac + 真机按 `Docs/ACCEPTANCE_TESTS.md` 实测验收。
+- **备选方案**：完全依赖开发者本机拉取代码后在 Xcode 手动编译与跑测（若不希望使用 GitHub Actions macOS 额度）。
+
+## ADR-002：采用 2.5D 分层渲染而非重度 3D (SceneKit / RealityKit)
+- **日期**：2026-12-01 | **状态**：已采纳（符合总指令 Section 8.1）
+- **决策**：打字机外观采用 10 层 2.5D 分层架构（矢量几何 + 3 张可平铺通用微纹理 + JSON 主题色板），静态层启用离屏缓存，动态层仅驱动字锤、色带、滚轴纹路与键帽。
+- **理由**：在显著降低个人开发者 3D 建模/贴图成本、内存占用与发热的同时，更容易达成统一温润的编辑部插画美学，且扩充 3+ 款机型零新增视图代码。
+
+## ADR-003：权威 `UITextView` 桥接 + `markedTextRange` 隔离保障中文 IME
+- **日期**：2026-12-01 | **状态**：已采纳
+- **决策**：使用 `UIViewRepresentable` 封装 `TypewriterTextView` 作为文本编辑唯一权威源；当 `markedTextRange != nil` 时抑制上屏音效与字锤动画；超过 4 字符的单次增量判定为批量粘贴，改为触发单次卷纸反馈而非逐字动画。
+- **理由**：彻底规避中文拼音、日文假名输入重字/候选崩溃问题，同时原生获得外接蓝牙键盘、选区复制粘贴与 UndoManager。
+
+## ADR-004：确定性油墨渲染采用“纯 Unicode + 持久化 `renderSeed` + Core Text 同步绘制”
+- **日期**：2026-12-01 | **状态**：已采纳
+- **决策**：`Document` 持久化 `renderSeed: Int64`（按 bitPattern 转 `UInt64` 喂给 SplitMix64）；编辑器内采用 `UITextView`（已提交文字透明、组合态可见）+ 对齐行片段的 `InkOverlayLayer`；预览与导出共用同一 `InkRenderEngine` 与 Core Text 排版规则。
+- **理由**：保证正文可自由编辑与全文搜索、CJK 断行与字体回退 100% 正确、每次打开和导出字迹完全一致。
+
+## ADR-005：默认中英文字体组合与安装包体积控制
+- **日期**：2026-12-01 | **状态**：默认采纳（待确认体积偏好）
+- **决策**：3 套 MVP 字体方案选用商业授权明确的开源字体组合：
+  1. `Courier Prime` (SIL OFL 1.1) + `Noto Serif SC` Regular（精简/常用子集）
+  2. `Special Elite` (Apache 2.0) + `Noto Serif SC` Regular
+  3. `Courier Prime` + `LXGW WenKai Lite` (SIL OFL 1.1)  
+  所有方案配置 `CTFontDescriptor` 级联回退至 Apple 系统 `PingFang SC` / `New York` / `Courier New`，防止任何生僻字缺字。
+- **理由**：商业发布 100% 合规，兼顾英文真实打字机与中文文艺/手写书信审美，并将总字体包体积控制在 ~15 MB 左右。
+
+## ADR-006：统一 `Document` + 独立 1-to-0..1 业务 Metadata 实体模型
+- **日期**：2026-12-01 | **状态**：已采纳
+- **决策**：采用 `Document` 作为日记、信件、明信片的统一主实体，分别按需关联 `JournalMetadata`、`LetterMetadata`、`PostcardMetadata`，所有大型照片仅存 `Application Support/RetroTypewriter/Media/` 并以相对路径记录在 `DocumentAttachment`。
+- **理由**：首页最近作品、全文搜索、收藏、统一编辑器与统一导出引擎只需操作 `Document`，大幅降低复杂度；相对路径防止系统容器路径变更失效；Optional 关系为 Phase 6 可选 CloudKit 同步预留兼容基础。
+
+## ADR-007：默认键盘模式与真实打字机模式默认值
+- **日期**：2026-12-01 | **状态**：默认采纳
+- **决策**：新安装用户默认 `keyboardMode = .system`、`realisticModeEnabled = false`、`writingPromptsEnabled = true`、`soundEnabled = true`（`soundVolume = 0.8`）、`hapticsEnabled = true`。
+- **理由**：确保中文与全球用户首次打开即可无缝输入母语且支持自由修改；复古英文机械键盘与真实打字机模式在编辑器与设置中提供一键快捷切换。
+
+## ADR-008：音频会话采用 `.ambient` 混音模式
+- **日期**：2026-12-01 | **状态**：已采纳
+- **决策**：`SoundEngine` 默认配置 `AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])`。
+- **理由**：遵循 Section 8.4，不强制打断用户正在聆听的音乐或播客，同时自动响应 iPhone 静音拨片并处理来电中断恢复。
+
+## ADR-009：MVP 商业化与默认 Bundle ID / 部署目标约定
+- **日期**：2026-12-01 | **状态**：待人工确认
+- **默认值**：
+  - 最低系统版本：`iOS 17.0`
+  - 默认建议 Bundle ID：`com.homxuwang.retrotypewriter`（可在 Phase 1 启动前按你的 Apple Developer Team 调整）
+  - MVP 阶段所有基础核心与首批素材开放体验，代码层面预留 `EntitlementService` + StoreKit 2 接口（Phase 6 正式启用一次性买断 Pro，建议 \$6.99–\$9.99，永不锁死用户既有日记）。
