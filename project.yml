@@ -100,5 +100,6 @@ schemes:
       config: Debug
       targets:
         - RetroTypewriterTests
+        - RetroTypewriterUITests
     archive:
       config: Release
