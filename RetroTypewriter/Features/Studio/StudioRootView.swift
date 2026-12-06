@@ -14,6 +14,7 @@ struct StudioRootView: View {
     @State private var defaultFontID: String = "font_classic_typewriter"
     @State private var showingTypewriterCarousel = false
     @State private var showingSettings = false
+    @State private var showingProSheet = false
 
     private let catalog = ThemeCatalog.shared
 
@@ -22,6 +23,9 @@ struct StudioRootView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
                     studioHeader
+                    if environment.entitlementService.status.tier != .pro {
+                        studioProBanner
+                    }
                     typewritersSection
                     papersSection
                     inksSection
@@ -49,17 +53,64 @@ struct StudioRootView: View {
                 TypewriterPickerSheet(
                     selectedTypewriterID: selectedTypewriterID,
                     soundEngine: environment.typewriterEngine.soundEngine,
-                    hapticEngine: environment.typewriterEngine.hapticEngine
+                    hapticEngine: environment.typewriterEngine.hapticEngine,
+                    entitlementService: environment.entitlementService
                 ) { chosen in
                     selectedTypewriterID = chosen.id
                     persistDefaults()
                 }
+            }
+            .sheet(isPresented: $showingProSheet) {
+                ProUpgradeSheet(
+                    entitlementService: environment.entitlementService,
+                    hapticEngine: environment.typewriterEngine.hapticEngine
+                )
             }
             .onAppear(perform: loadSettings)
             .onChange(of: router.dataRevision) { _, _ in
                 loadSettings()
             }
         }
+    }
+
+    private var studioProBanner: some View {
+        Button {
+            showingProSheet = true
+        } label: {
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                VintageWaxSealView(
+                    seal: catalog.waxSeal(id: "seal_antique_gold"),
+                    size: 42
+                )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("pro.banner.title")
+                        .font(DesignTokens.Typography.editorialSubhead)
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                    Text("pro.banner.subtitle")
+                        .font(DesignTokens.Typography.uiCaption)
+                        .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        .lineLimit(2)
+                }
+                Spacer()
+                Text(environment.entitlementService.proProductDisplayPrice)
+                    .font(DesignTokens.Typography.monoCaption)
+                    .foregroundStyle(DesignTokens.Colors.paperIvory)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(DesignTokens.Colors.vintageBurgundy))
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                    .fill(DesignTokens.Colors.surfaceElevated)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                            .stroke(DesignTokens.Colors.vintageBurgundy.opacity(0.35), lineWidth: 1)
+                    )
+            )
+            .analogPaperShadow()
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Header
@@ -135,8 +186,9 @@ struct StudioRootView: View {
 
     private func typewriterCard(_ tw: TypewriterThemeManifest) -> some View {
         let isSelected = tw.id == selectedTypewriterID
+        let isLocked = !environment.entitlementService.canUseAsset(tw)
         return VStack(alignment: .leading, spacing: 10) {
-            ZStack {
+            ZStack(alignment: .topTrailing) {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -178,6 +230,16 @@ struct StudioRootView: View {
                         }
                         .padding(.bottom, 12)
                     }
+
+                if isLocked {
+                    Text("PRO")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundStyle(DesignTokens.Colors.paperIvory)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(DesignTokens.Colors.vintageBurgundy))
+                        .padding(6)
+                }
             }
 
             HStack {
@@ -186,9 +248,17 @@ struct StudioRootView: View {
                         .font(DesignTokens.Typography.editorialSubhead)
                         .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
                         .lineLimit(1)
-                    Text(isSelected ? String(localized: "typewriter.picker.active") : String(localized: "studio.tap_to_use"))
-                        .font(DesignTokens.Typography.monoCaption)
-                        .foregroundStyle(isSelected ? DesignTokens.Colors.sageAccent : DesignTokens.Colors.secondaryText)
+                    Text(
+                        isLocked
+                            ? String(localized: "pro.badge.collector")
+                            : (isSelected ? String(localized: "typewriter.picker.active") : String(localized: "studio.tap_to_use"))
+                    )
+                    .font(DesignTokens.Typography.monoCaption)
+                    .foregroundStyle(
+                        isLocked
+                            ? DesignTokens.Colors.vintageBurgundy
+                            : (isSelected ? DesignTokens.Colors.sageAccent : DesignTokens.Colors.secondaryText)
+                    )
                 }
 
                 Spacer()
@@ -227,14 +297,18 @@ struct StudioRootView: View {
         )
         .analogPaperShadow()
         .onTapGesture {
-            selectedTypewriterID = tw.id
-            persistDefaults()
-            environment.typewriterEngine.soundEngine.play(.keyStrike, volumeScale: 0.9)
-            environment.typewriterEngine.hapticEngine.play(.keyStrike)
+            if isLocked {
+                showingProSheet = true
+            } else {
+                selectedTypewriterID = tw.id
+                persistDefaults()
+                environment.typewriterEngine.soundEngine.play(.keyStrike, volumeScale: 0.9)
+                environment.typewriterEngine.hapticEngine.play(.keyStrike)
+            }
         }
     }
 
-    // MARK: - 2. Papers (6)
+    // MARK: - 2. Papers
 
     private var papersSection: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
@@ -244,22 +318,39 @@ struct StudioRootView: View {
                 HStack(spacing: DesignTokens.Spacing.sm) {
                     ForEach(catalog.papers) { paper in
                         let isSelected = paper.id == defaultPaperID
+                        let isLocked = !environment.entitlementService.canUseAsset(paper)
                         Button {
-                            defaultPaperID = paper.id
-                            persistDefaults()
+                            if isLocked {
+                                showingProSheet = true
+                            } else {
+                                defaultPaperID = paper.id
+                                persistDefaults()
+                            }
                         } label: {
                             VStack(spacing: 6) {
-                                PaperSurfaceView(paper: paper, lineHeight: 14, topInset: 10, leftMarginX: 12)
-                                    .frame(width: 96, height: 74)
-                                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
-                                            .stroke(
-                                                isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
-                                                lineWidth: isSelected ? 2 : 0.8
-                                            )
-                                    )
-                                    .analogPaperShadow()
+                                ZStack(alignment: .topTrailing) {
+                                    PaperSurfaceView(paper: paper, lineHeight: 14, topInset: 10, leftMarginX: 12)
+                                        .frame(width: 96, height: 74)
+                                        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
+                                                .stroke(
+                                                    isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
+                                                    lineWidth: isSelected ? 2 : 0.8
+                                                )
+                                        )
+                                        .analogPaperShadow()
+
+                                    if isLocked {
+                                        Text("PRO")
+                                            .font(.system(size: 8, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(DesignTokens.Colors.paperIvory)
+                                            .padding(.horizontal, 5)
+                                            .padding(.vertical, 2)
+                                            .background(Capsule().fill(DesignTokens.Colors.vintageBurgundy))
+                                            .padding(4)
+                                    }
+                                }
                                 Text(LocalizedStringKey(paper.localizedNameKey))
                                     .font(DesignTokens.Typography.uiCaption)
                                     .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)

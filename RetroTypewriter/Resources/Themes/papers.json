@@ -106,5 +106,41 @@
     "marginLineColorHex": "#A6585D",
     "grainOpacity": 0.065,
     "vignetteStrength": 0.05
+  },
+  {
+    "id": "paper_rose_blush",
+    "type": "paper",
+    "localizedNameKey": "theme.paper.rose_blush",
+    "version": "1.1.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": false,
+    "isPro": true,
+    "minSchemaVersion": 1,
+    "backgroundHex": "#FBF2F0",
+    "darkModeBackgroundHex": "#EAE0DD",
+    "ruleStyle": "cottonFrame",
+    "ruleColorHex": "#DEC3C1",
+    "marginLineColorHex": "#B97D82",
+    "grainOpacity": 0.065,
+    "vignetteStrength": 0.05
+  },
+  {
+    "id": "paper_oatmeal_linen",
+    "type": "paper",
+    "localizedNameKey": "theme.paper.oatmeal_linen",
+    "version": "1.1.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": false,
+    "isPro": true,
+    "minSchemaVersion": 1,
+    "backgroundHex": "#EFE9DC",
+    "darkModeBackgroundHex": "#DFD9CA",
+    "ruleStyle": "lined",
+    "ruleColorHex": "#D3C8B4",
+    "marginLineColorHex": "#A98F73",
+    "grainOpacity": 0.09,
+    "vignetteStrength": 0.08
   }
 ]

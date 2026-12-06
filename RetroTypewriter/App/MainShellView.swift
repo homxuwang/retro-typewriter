@@ -6,40 +6,64 @@ import SwiftUI
 /// - Full-screen unified `TypewriterEditorView` modal for all writing flows
 struct MainShellView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
 
     let environment: AppEnvironment
     @State private var router = AppRouter()
     @State private var showingOnboarding = false
     @State private var appAppearance: AppAppearance = .system
 
+    private var isUITesting: Bool {
+        ProcessInfo.processInfo.arguments.contains("--uitesting")
+    }
+
     var body: some View {
-        Group {
-            if showingOnboarding {
-                OnboardingView(environment: environment) {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        showingOnboarding = false
+        ZStack {
+            Group {
+                if showingOnboarding {
+                    OnboardingView(environment: environment) {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            showingOnboarding = false
+                        }
+                        router.notifyDataChanged()
                     }
-                    router.notifyDataChanged()
+                } else if horizontalSizeClass == .regular {
+                    iPadShell
+                } else {
+                    iPhoneTabShell
                 }
-            } else if horizontalSizeClass == .regular {
-                iPadShell
-            } else {
-                iPhoneTabShell
             }
-        }
-        .preferredColorScheme(resolvedColorScheme)
-        .fullScreenCover(item: $router.activeEditorSession) { session in
-            TypewriterEditorView(
-                viewModel: environment.makeEditorViewModel(for: session.document),
-                environment: environment,
-                router: router,
-                onClose: {
-                    router.dismissEditor()
-                }
-            )
+            .preferredColorScheme(resolvedColorScheme)
+            .fullScreenCover(item: $router.activeEditorSession) { session in
+                TypewriterEditorView(
+                    viewModel: environment.makeEditorViewModel(for: session.document),
+                    environment: environment,
+                    router: router,
+                    onClose: {
+                        router.dismissEditor()
+                    }
+                )
+            }
+
+            if !isUITesting && environment.appLockService.isLocked {
+                AppLockOverlayView(
+                    lockService: environment.appLockService,
+                    hapticEngine: environment.typewriterEngine.hapticEngine
+                )
+                .transition(.opacity)
+                .zIndex(99)
+            }
         }
         .onAppear {
             bootstrapState()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                environment.ambientSoundEngine.stopPlayback()
+                if !isUITesting {
+                    environment.appLockService.lockIfEnabled()
+                }
+            }
         }
     }
 

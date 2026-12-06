@@ -70,7 +70,8 @@ struct HomeDeskView: View {
                 TypewriterPickerSheet(
                     selectedTypewriterID: viewModel.selectedTypewriter.id,
                     soundEngine: environment.typewriterEngine.soundEngine,
-                    hapticEngine: environment.typewriterEngine.hapticEngine
+                    hapticEngine: environment.typewriterEngine.hapticEngine,
+                    entitlementService: environment.entitlementService
                 ) { chosen in
                     viewModel.selectTypewriter(chosen)
                     environment.typewriterEngine.applyTypewriterTheme(chosen)

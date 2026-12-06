@@ -80,7 +80,7 @@ struct TypewriterEditorView: View {
             }
         }
         .sheet(isPresented: $showingSettingsSheet) {
-            EditorSettingsSheet(viewModel: viewModel)
+            EditorSettingsSheet(viewModel: viewModel, environment: environment)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }

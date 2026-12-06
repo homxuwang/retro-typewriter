@@ -17,6 +17,22 @@
         }
       }
     },
+    "NSFaceIDUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retro Typewriter uses Face ID to unlock your private writing desk when App Lock is enabled."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启应用锁后，复古打字机将使用面容 ID 解锁您的私人书桌。"
+          }
+        }
+      }
+    },
     "NSPhotoLibraryAddUsageDescription" : {
       "localizations" : {
         "en" : {

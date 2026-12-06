@@ -6,6 +6,25 @@ import UniformTypeIdentifiers
 struct EditorSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     let viewModel: TypewriterEditorViewModel
+    var environment: AppEnvironment? = nil
+
+    private var unlockedTypewriters: [TypewriterThemeManifest] {
+        guard let entitlement = environment?.entitlementService else {
+            return viewModel.availableTypewriters.filter { $0.isFree || $0.id == viewModel.activeTypewriter.id }
+        }
+        return viewModel.availableTypewriters.filter {
+            entitlement.canUseAsset($0) || $0.id == viewModel.activeTypewriter.id
+        }
+    }
+
+    private var unlockedPapers: [PaperThemeManifest] {
+        guard let entitlement = environment?.entitlementService else {
+            return viewModel.availablePapers.filter { $0.isFree || $0.id == viewModel.activePaper.id }
+        }
+        return viewModel.availablePapers.filter {
+            entitlement.canUseAsset($0) || $0.id == viewModel.activePaper.id
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -15,6 +34,9 @@ struct EditorSettingsSheet: View {
                     paperSection
                     inkSection
                     fontSection
+                    if let ambient = environment?.ambientSoundEngine {
+                        ambientSection(ambient)
+                    }
                     experienceSection
                 }
                 .padding(DesignTokens.Spacing.md)
@@ -33,68 +55,108 @@ struct EditorSettingsSheet: View {
         }
     }
 
+    private func ambientSection(_ ambient: AmbientSoundEngine) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            Text("ambient.section.title")
+                .font(DesignTokens.Typography.editorialSubhead)
+                .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+
+            HStack(spacing: 8) {
+                ForEach(AmbientSoundscape.allCases) { scape in
+                    let selected = ambient.activeSoundscape == scape
+                    Button {
+                        ambient.select(scape)
+                    } label: {
+                        VStack(spacing: 4) {
+                            Image(systemName: scape.systemImage)
+                                .font(.system(size: 13))
+                            Text(LocalizedStringKey(scape.localizationKey))
+                                .font(DesignTokens.Typography.monoCaption)
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(selected ? DesignTokens.Colors.paperIvory : DesignTokens.Colors.inkPrimaryUI)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(selected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.surfaceElevated)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: selected ? 0 : 0.8)
+                                )
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
     private var typewriterSection: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             Text("settings.section.typewriter")
                 .font(DesignTokens.Typography.editorialSubhead)
                 .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
 
-            HStack(spacing: DesignTokens.Spacing.sm) {
-                ForEach(viewModel.availableTypewriters) { tw in
-                    let isSelected = tw.id == viewModel.activeTypewriter.id
-                    Button {
-                        viewModel.selectTypewriter(tw)
-                    } label: {
-                        VStack(spacing: 6) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: DesignTokens.Radii.paper, style: .continuous)
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [Color(hex: tw.chassisHighlightHex), Color(hex: tw.chassisPrimaryHex)],
-                                            startPoint: .top,
-                                            endPoint: .bottom
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    ForEach(unlockedTypewriters) { tw in
+                        let isSelected = tw.id == viewModel.activeTypewriter.id
+                        Button {
+                            viewModel.selectTypewriter(tw)
+                        } label: {
+                            VStack(spacing: 6) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.paper, style: .continuous)
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [Color(hex: tw.chassisHighlightHex), Color(hex: tw.chassisPrimaryHex)],
+                                                startPoint: .top,
+                                                endPoint: .bottom
+                                            )
                                         )
-                                    )
-                                    .frame(height: 54)
-                                    .overlay(alignment: .top) {
-                                        Capsule()
-                                            .fill(Color(hex: tw.metalTrimHex).opacity(0.75))
-                                            .frame(height: 3)
-                                            .padding(.horizontal, 12)
-                                            .padding(.top, 8)
-                                    }
-                                    .overlay(alignment: .bottom) {
-                                        HStack(spacing: 4) {
-                                            ForEach(0..<4, id: \.self) { _ in
-                                                RoundedRectangle(cornerRadius: tw.keycapStyle == .vintageRoundRing ? 6 : 3)
-                                                    .fill(Color(hex: tw.keycapFillHex))
-                                                    .overlay(
-                                                        RoundedRectangle(cornerRadius: tw.keycapStyle == .vintageRoundRing ? 6 : 3)
-                                                            .stroke(Color(hex: tw.keycapRingHex), lineWidth: 0.9)
-                                                    )
-                                                    .frame(width: 11, height: 11)
-                                            }
+                                        .frame(width: 108, height: 54)
+                                        .overlay(alignment: .top) {
+                                            Capsule()
+                                                .fill(Color(hex: tw.metalTrimHex).opacity(0.75))
+                                                .frame(height: 3)
+                                                .padding(.horizontal, 12)
+                                                .padding(.top, 8)
                                         }
-                                        .padding(.bottom, 8)
-                                    }
-                            }
-                            .overlay(
-                                RoundedRectangle(cornerRadius: DesignTokens.Radii.paper, style: .continuous)
-                                    .stroke(
-                                        isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
-                                        lineWidth: isSelected ? 2 : 0.8
-                                    )
-                            )
+                                        .overlay(alignment: .bottom) {
+                                            HStack(spacing: 4) {
+                                                ForEach(0..<4, id: \.self) { _ in
+                                                    RoundedRectangle(cornerRadius: tw.keycapStyle == .vintageRoundRing ? 6 : 3)
+                                                        .fill(Color(hex: tw.keycapFillHex))
+                                                        .overlay(
+                                                            RoundedRectangle(cornerRadius: tw.keycapStyle == .vintageRoundRing ? 6 : 3)
+                                                                .stroke(Color(hex: tw.keycapRingHex), lineWidth: 0.9)
+                                                        )
+                                                        .frame(width: 11, height: 11)
+                                                }
+                                            }
+                                            .padding(.bottom, 8)
+                                        }
+                                }
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.paper, style: .continuous)
+                                        .stroke(
+                                            isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
+                                            lineWidth: isSelected ? 2 : 0.8
+                                        )
+                                )
 
-                            Text(LocalizedStringKey(tw.localizedNameKey))
-                                .font(DesignTokens.Typography.uiCaption)
-                                .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)
-                                .lineLimit(1)
+                                Text(LocalizedStringKey(tw.localizedNameKey))
+                                    .font(DesignTokens.Typography.uiCaption)
+                                    .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)
+                                    .lineLimit(1)
+                            }
+                            .frame(width: 110)
                         }
-                        .frame(maxWidth: .infinity)
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
+                .padding(.vertical, 2)
             }
         }
     }
@@ -107,7 +169,7 @@ struct EditorSettingsSheet: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: DesignTokens.Spacing.sm) {
-                    ForEach(viewModel.availablePapers) { paper in
+                    ForEach(unlockedPapers) { paper in
                         let isSelected = paper.id == viewModel.activePaper.id
                         Button {
                             viewModel.selectPaper(paper)

@@ -89,7 +89,7 @@ final class RetroTypewriterUITests: XCTestCase {
         settingsButton.tap()
 
         let ackLink = app.buttons["settings.acknowledgements"]
-        if !ackLink.exists {
+        for _ in 0..<3 where !ackLink.exists {
             app.swipeUp()
         }
         XCTAssertTrue(ackLink.waitForExistence(timeout: 6))

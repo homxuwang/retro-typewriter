@@ -11,6 +11,9 @@ final class AppEnvironment {
     let documentRepository: DocumentRepositoryProtocol
     let typewriterEngine: TypewriterEngine
     let entitlementService: EntitlementServiceProtocol
+    let appLockService: AppLockService
+    let ambientSoundEngine: AmbientSoundEngine
+    let cloudSyncService: CloudSyncService
 
     init(
         inMemory: Bool = false,
@@ -29,7 +32,12 @@ final class AppEnvironment {
             fileStorage: fileStorage
         )
         self.typewriterEngine = TypewriterEngine(themeCatalog: .shared)
-        self.entitlementService = entitlementService ?? FreeMVPStoreEntitlementService()
+        self.entitlementService = entitlementService ?? (
+            inMemory ? FreeMVPStoreEntitlementService() : StoreKit2EntitlementService()
+        )
+        self.appLockService = AppLockService()
+        self.ambientSoundEngine = AmbientSoundEngine()
+        self.cloudSyncService = CloudSyncService()
     }
 
     func makeEditorViewModel(

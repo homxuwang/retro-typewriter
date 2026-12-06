@@ -1,0 +1,40 @@
+{
+  "identifier" : "F1A4B2C3-9E0D-4A1B-8C7D-6E5F4A3B2C1D",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "7.99",
+      "familyShareable" : true,
+      "internalID" : "6700000001",
+      "localizations" : [
+        {
+          "description" : "Unlock Collector Edition typewriters, specialty papers, and all future Studio packs with a single one-time purchase.",
+          "displayName" : "Retro Typewriter Studio Pro",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "一次买断，永久解锁典藏版打字机、限定纸张及未来新增的全部文具素材包。",
+          "displayName" : "复古打字机 Studio Pro（永久买断）",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "com.homxuwang.retrotypewriter.pro.lifetime",
+      "referenceName" : "Retro Typewriter Studio Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA"
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

@@ -33,6 +33,86 @@
         }
       }
     },
+    "ambient.section.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambient Writing Soundscape"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写作环境白噪音"
+          }
+        }
+      }
+    },
+    "ambient.sound.cafe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cafe"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咖啡馆"
+          }
+        }
+      }
+    },
+    "ambient.sound.fireplace": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hearth"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "壁炉"
+          }
+        }
+      }
+    },
+    "ambient.sound.off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
+    "ambient.sound.rain": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "细雨"
+          }
+        }
+      }
+    },
     "app.name": {
       "localizations": {
         "en": {
@@ -45,6 +125,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "复古打字机"
+          }
+        }
+      }
+    },
+    "applock.action.unlock": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Desk"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁书桌"
+          }
+        }
+      }
+    },
+    "applock.curtain.subtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify with Face ID, Touch ID, or device passcode to continue writing."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请通过面容 ID、触控 ID 或设备密码验证后继续书写。"
+          }
+        }
+      }
+    },
+    "applock.curtain.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private Desk Locked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私人书桌已锁定"
+          }
+        }
+      }
+    },
+    "applock.reason": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock your private Retro Typewriter desk."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁你的复古打字机私人书桌。"
+          }
+        }
+      }
+    },
+    "applock.toggle.hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Require device authentication whenever returning to your desk. Protects on-device screen access."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回应用时自动验证面容/触控 ID 或设备密码，守护屏幕隐私。"
+          }
+        }
+      }
+    },
+    "applock.toggle.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Lock (Face ID / Touch ID)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用锁（面容 / 触控 ID）"
+          }
+        }
+      }
+    },
+    "cloudsync.status.local_only": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local-First mode active. All works stay strictly on this device until iCloud sync is enabled."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前为纯本地模式，所有作品仅保留于本机设备。"
+          }
+        }
+      }
+    },
+    "cloudsync.status.ready": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud account detected. Enable the iCloud capability in Xcode to activate private CloudKit sync."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已检测到 iCloud 账号；在 Xcode 启用 iCloud 权限后即可开启私有库同步。"
+          }
+        }
+      }
+    },
+    "cloudsync.toggle.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional iCloud Private Sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可选 iCloud 私有同步"
           }
         }
       }
@@ -813,6 +1037,182 @@
           "stringUnit": {
             "state": "translated",
             "value": "暖调胶片"
+          }
+        }
+      }
+    },
+    "future_letter.action.open_early": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Early"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提前拆封"
+          }
+        }
+      }
+    },
+    "future_letter.notification.body_generic": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your sealed vintage letter is ready to open on your desk."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在书桌上封存的复古时光信件已到约定日期，轻点拆封。"
+          }
+        }
+      }
+    },
+    "future_letter.notification.body_named %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your sealed letter \"%@\" is ready to open today."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你封存的时光信件《%@》今日已可拆封。"
+          }
+        }
+      }
+    },
+    "future_letter.notification.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Letter From Your Past Self"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一封来自过去的信今日可拆封"
+          }
+        }
+      }
+    },
+    "future_letter.open_early.confirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break Seal & Open"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拆封阅读"
+          }
+        }
+      }
+    },
+    "future_letter.open_early.message": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breaking the time seal now will reveal the letter immediately and cancel its scheduled reminder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在打破时光火漆将立即展示信件正文，并取消预定的本地解封提醒。"
+          }
+        }
+      }
+    },
+    "future_letter.open_early.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open This Letter Early?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确定要提前拆封这封信吗？"
+          }
+        }
+      }
+    },
+    "future_letter.picker.unlock_date": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Date"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解封日期"
+          }
+        }
+      }
+    },
+    "future_letter.sealed.subtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This letter rests quietly until its scheduled day arrives. A local reminder will gently notify you."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这封信正安静等待约定之日到来，届时本机将温柔提醒你拆封。"
+          }
+        }
+      }
+    },
+    "future_letter.sealed.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sealed Time Capsule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时光信件已封存"
+          }
+        }
+      }
+    },
+    "future_letter.toggle.label": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal for a Future Date (Time Capsule)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封存至未来日期开启（时光信件）"
           }
         }
       }
@@ -2417,6 +2817,390 @@
         }
       }
     },
+    "pro.action.restore": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Purchases"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复购买"
+          }
+        }
+      }
+    },
+    "pro.action.unlock_onetime": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Forever"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久解锁"
+          }
+        }
+      }
+    },
+    "pro.action.unlock_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Pro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁 Pro"
+          }
+        }
+      }
+    },
+    "pro.action.upgrade_short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studio Pro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级 Pro"
+          }
+        }
+      }
+    },
+    "pro.badge.collector": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collector Pro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "典藏 Pro"
+          }
+        }
+      }
+    },
+    "pro.banner.subtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Burgundy Velvet, Midnight Brass & specialty papers — one-time purchase."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次买断解锁酒红丝绒、午夜黄铜打字机及限定纸张。"
+          }
+        }
+      }
+    },
+    "pro.banner.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collector Edition · Studio Pro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "典藏版 · Studio Pro"
+          }
+        }
+      }
+    },
+    "pro.benefit.future.detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay once, own forever — no recurring subscriptions."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次买断永久生效，无任何订阅续费压力。"
+          }
+        }
+      }
+    },
+    "pro.benefit.future.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Future Studio Packs Included"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含未来新增文具包"
+          }
+        }
+      }
+    },
+    "pro.benefit.machines.detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write on Burgundy Velvet and Midnight Brass with bespoke brass finishes and deep acoustics."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁酒红丝绒与午夜黄铜机身，享独特复古质感与低沉声学调校。"
+          }
+        }
+      }
+    },
+    "pro.benefit.machines.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collector Edition Typewriters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "典藏版机械打字机"
+          }
+        }
+      }
+    },
+    "pro.benefit.papers.detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Rose Blush cotton frames and Warm Oatmeal Linen ruled sheets."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁烟粉棉框笺纸与燕麦亚麻横线信纸。"
+          }
+        }
+      }
+    },
+    "pro.benefit.papers.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specialty Stationery Papers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "限定质感纸张"
+          }
+        }
+      }
+    },
+    "pro.benefit.promise.detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every journal, letter, and postcard you write always remains 100% readable, editable, and exportable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无论是否升级，你写下的每一篇日记、信件与明信片永远可自由阅读、编辑与导出。"
+          }
+        }
+      }
+    },
+    "pro.benefit.promise.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Writing Is Never Locked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的作品永不被锁死"
+          }
+        }
+      }
+    },
+    "pro.error.unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Store product is currently unavailable. Please try again when online."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂未获取到商店商品，请联网后重试。"
+          }
+        }
+      }
+    },
+    "pro.error.unverified": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not verify App Store transaction."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能校验 App Store 交易凭证。"
+          }
+        }
+      }
+    },
+    "pro.restore.none": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No previous Studio Pro purchase found for this Apple ID."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前 Apple ID 下未找到历史购买记录。"
+          }
+        }
+      }
+    },
+    "pro.restore.success": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Studio Pro purchase has been restored."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复您的 Studio Pro 永久权限。"
+          }
+        }
+      }
+    },
+    "pro.status.badge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studio Pro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studio Pro 已解锁"
+          }
+        }
+      }
+    },
+    "pro.status.pending": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase is pending approval."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买正在等待审批确认。"
+          }
+        }
+      }
+    },
+    "pro.status.unlocked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studio Pro Unlocked — Thank You"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已解锁 Studio Pro — 感谢支持"
+          }
+        }
+      }
+    },
+    "pro.subtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A single one-time purchase to unlock Collector Edition machines, specialty stationery, and all future studio packs."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次买断，永久解锁典藏版打字机、限定纸张及未来新增的全部文具素材包。"
+          }
+        }
+      }
+    },
+    "pro.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retro Typewriter Studio Pro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复古打字机 Studio Pro"
+          }
+        }
+      }
+    },
     "prompt.grateful": {
       "localizations": {
         "en": {
@@ -2829,6 +3613,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "隐私与本地存储"
+          }
+        }
+      }
+    },
+    "settings.section.security": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security & Sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私锁与同步"
           }
         }
       }
@@ -4209,6 +5009,38 @@
         }
       }
     },
+    "theme.paper.oatmeal_linen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oatmeal Linen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "燕麦亚麻"
+          }
+        }
+      }
+    },
+    "theme.paper.rose_blush": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rose Blush"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "烟粉笺纸"
+          }
+        }
+      }
+    },
     "theme.postmark.airmail_rect": {
       "localizations": {
         "en": {
@@ -4545,6 +5377,38 @@
         }
       }
     },
+    "theme.typewriter.burgundy_velvet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burgundy Velvet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "酒红丝绒"
+          }
+        }
+      }
+    },
+    "theme.typewriter.burgundy_velvet.desc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collector burgundy enamel with antique brass trim and velvet keys"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "典藏酒红烤漆配复古黄铜饰边与温润键帽"
+          }
+        }
+      }
+    },
     "theme.typewriter.classic_black": {
       "localizations": {
         "en": {
@@ -4605,6 +5469,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "温润奶油漆面与黄铜饰边，敲击清脆利落"
+          }
+        }
+      }
+    },
+    "theme.typewriter.midnight_brass": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midnight Brass"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "午夜黄铜"
+          }
+        }
+      }
+    },
+    "theme.typewriter.midnight_brass.desc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep midnight navy chassis with brushed brass rings and rich resonance"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深邃午夜蓝烤漆机身与拉丝黄铜圆键，敲击低沉浑厚"
           }
         }
       }
@@ -4833,6 +5729,22 @@
         }
       }
     },
+    "typewriter.tone.deep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Resonance"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低沉共鸣声"
+          }
+        }
+      }
+    },
     "typewriter.tone.mellow": {
       "localizations": {
         "en": {
@@ -4845,6 +5757,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "醇厚柔和声"
+          }
+        }
+      }
+    },
+    "typewriter.tone.velvet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm Velvet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "醇厚丝绒声"
           }
         }
       }

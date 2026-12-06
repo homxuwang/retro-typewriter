@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var appearance: AppAppearance = .system
     @State private var selectedTypewriterID: String = "tw_classic_black"
     @State private var cleanupMessage: String?
+    @State private var showingProSheet: Bool = false
 
     private let catalog = ThemeCatalog.shared
 
@@ -25,6 +26,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
                 typewriterFeelSection
                 atmosphereSection
+                securityAndSyncSection
                 languageAndAccessibilitySection
                 privacyAndStorageSection
                 aboutSection
@@ -37,6 +39,12 @@ struct SettingsView: View {
         .background(DesignTokens.Colors.deskBackground.ignoresSafeArea())
         .navigationTitle(Text("settings.title"))
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showingProSheet) {
+            ProUpgradeSheet(
+                entitlementService: environment.entitlementService,
+                hapticEngine: environment.typewriterEngine.hapticEngine
+            )
+        }
         .onAppear(perform: loadSettings)
     }
 
@@ -129,10 +137,57 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - 2. Writing Atmosphere
+    // MARK: - 2. Writing Atmosphere & Ambient Soundscapes
 
     private var atmosphereSection: some View {
-        settingsCard(headerKey: "settings.section.atmosphere") {
+        let ambient = environment.ambientSoundEngine
+        return settingsCard(headerKey: "settings.section.atmosphere") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("ambient.section.title")
+                    .font(DesignTokens.Typography.uiCaption)
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+
+                HStack(spacing: 8) {
+                    ForEach(AmbientSoundscape.allCases) { scape in
+                        let selected = ambient.activeSoundscape == scape
+                        Button {
+                            ambient.select(scape)
+                            environment.typewriterEngine.hapticEngine.play(.keyStrike)
+                        } label: {
+                            VStack(spacing: 4) {
+                                Image(systemName: scape.systemImage)
+                                    .font(.system(size: 14))
+                                Text(LocalizedStringKey(scape.localizationKey))
+                                    .font(DesignTokens.Typography.monoCaption)
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(selected ? DesignTokens.Colors.paperIvory : DesignTokens.Colors.inkPrimaryUI)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(selected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.deskBackground)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                if ambient.activeSoundscape != .off {
+                    Slider(
+                        value: Binding(
+                            get: { Double(ambient.volume) },
+                            set: { ambient.volume = Float($0) }
+                        ),
+                        in: 0.05...0.85
+                    )
+                    .tint(DesignTokens.Colors.sageAccent)
+                }
+            }
+            .padding(DesignTokens.Spacing.md)
+
+            Divider().background(DesignTokens.Colors.hairlineDivider)
+
             Toggle(isOn: $writingPromptsEnabled) {
                 Text("studio.setting.prompts")
                     .font(DesignTokens.Typography.uiBody)
@@ -163,7 +218,62 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - 3. Language & Accessibility
+    // MARK: - 3. Security (Face ID / Touch ID App Lock) & Optional iCloud Sync
+
+    private var securityAndSyncSection: some View {
+        let lockService = environment.appLockService
+        let cloudSync = environment.cloudSyncService
+
+        return settingsCard(headerKey: "settings.section.security") {
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle(
+                    isOn: Binding(
+                        get: { lockService.isLockEnabled },
+                        set: { lockService.setLockEnabled($0) }
+                    )
+                ) {
+                    Label(String(localized: "applock.toggle.title"), systemImage: lockService.biometricSymbolName)
+                        .font(DesignTokens.Typography.uiBody)
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                }
+                .tint(DesignTokens.Colors.warmBrown)
+
+                Text("applock.toggle.hint")
+                    .font(DesignTokens.Typography.uiCaption)
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+            }
+            .padding(DesignTokens.Spacing.md)
+
+            Divider().background(DesignTokens.Colors.hairlineDivider)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle(
+                    isOn: Binding(
+                        get: { cloudSync.isSyncOptedIn },
+                        set: { cloudSync.isSyncOptedIn = $0 }
+                    )
+                ) {
+                    Label(String(localized: "cloudsync.toggle.title"), systemImage: "icloud")
+                        .font(DesignTokens.Typography.uiBody)
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                }
+                .tint(DesignTokens.Colors.sageAccent)
+
+                Text(
+                    LocalizedStringKey(
+                        cloudSync.availability == .readyForCloudKitEntitlement
+                            ? "cloudsync.status.ready"
+                            : "cloudsync.status.local_only"
+                    )
+                )
+                .font(DesignTokens.Typography.uiCaption)
+                .foregroundStyle(DesignTokens.Colors.secondaryText)
+            }
+            .padding(DesignTokens.Spacing.md)
+        }
+    }
+
+    // MARK: - 4. Language & Accessibility
 
     private var languageAndAccessibilitySection: some View {
         settingsCard(headerKey: "settings.section.language") {
@@ -205,7 +315,7 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - 4. Privacy & Storage
+    // MARK: - 5. Privacy & Storage
 
     private var privacyAndStorageSection: some View {
         settingsCard(headerKey: "settings.section.privacy") {
@@ -250,20 +360,34 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - 5. About & Open Source Acknowledgements
+    // MARK: - 6. About, Studio Pro & Open Source Acknowledgements
 
     private var aboutSection: some View {
-        settingsCard(headerKey: "settings.section.about") {
-            HStack {
-                Text("settings.about.edition")
-                    .font(DesignTokens.Typography.uiBody)
-                    .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
-                Spacer()
-                Text("settings.about.mvp_unlocked")
+        let isPro = environment.entitlementService.status.tier == .pro
+        return settingsCard(headerKey: "settings.section.about") {
+            Button {
+                showingProSheet = true
+            } label: {
+                HStack {
+                    Text("settings.about.edition")
+                        .font(DesignTokens.Typography.uiBody)
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                    Spacer()
+                    Text(
+                        isPro
+                            ? String(localized: "pro.status.badge")
+                            : "\(String(localized: "pro.action.upgrade_short")) · \(environment.entitlementService.proProductDisplayPrice)"
+                    )
                     .font(DesignTokens.Typography.monoCaption)
-                    .foregroundStyle(DesignTokens.Colors.sageAccent)
+                    .foregroundStyle(isPro ? DesignTokens.Colors.sageAccent : DesignTokens.Colors.vintageBurgundy)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(DesignTokens.Colors.secondaryText)
+                }
+                .padding(DesignTokens.Spacing.md)
+                .contentShape(Rectangle())
             }
-            .padding(DesignTokens.Spacing.md)
+            .buttonStyle(.plain)
 
             Divider().background(DesignTokens.Colors.hairlineDivider)
 

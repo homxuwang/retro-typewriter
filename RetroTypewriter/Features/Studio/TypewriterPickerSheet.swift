@@ -9,10 +9,12 @@ struct TypewriterPickerSheet: View {
     let selectedTypewriterID: String
     let soundEngine: TypewriterSoundEngine
     let hapticEngine: TypewriterHapticEngine
+    var entitlementService: EntitlementServiceProtocol? = nil
     let onSelect: (TypewriterThemeManifest) -> Void
 
     @State private var focusedID: String
     @State private var previewAnimState = TypewriterAnimationState()
+    @State private var showingProSheet = false
 
     private let catalog = ThemeCatalog.shared
 
@@ -20,11 +22,13 @@ struct TypewriterPickerSheet: View {
         selectedTypewriterID: String,
         soundEngine: TypewriterSoundEngine,
         hapticEngine: TypewriterHapticEngine,
+        entitlementService: EntitlementServiceProtocol? = nil,
         onSelect: @escaping (TypewriterThemeManifest) -> Void
     ) {
         self.selectedTypewriterID = selectedTypewriterID
         self.soundEngine = soundEngine
         self.hapticEngine = hapticEngine
+        self.entitlementService = entitlementService
         self.onSelect = onSelect
         self._focusedID = State(initialValue: selectedTypewriterID)
     }
@@ -52,11 +56,17 @@ struct TypewriterPickerSheet: View {
                     .foregroundStyle(DesignTokens.Colors.warmBrown)
                 }
             }
+            .sheet(isPresented: $showingProSheet) {
+                if let entitlementService {
+                    ProUpgradeSheet(entitlementService: entitlementService, hapticEngine: hapticEngine)
+                }
+            }
         }
     }
 
     private func typewriterSlide(_ typewriter: TypewriterThemeManifest) -> some View {
         let isCurrent = typewriter.id == selectedTypewriterID
+        let isLocked = entitlementService.map { !$0.canUseAsset(typewriter) } ?? false
         let defaultPaper = catalog.paper(id: typewriter.defaultPaperID)
         let defaultInk = catalog.ink(id: typewriter.defaultInkID)
 
@@ -125,9 +135,20 @@ struct TypewriterPickerSheet: View {
                 VStack(spacing: DesignTokens.Spacing.sm) {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(LocalizedStringKey(typewriter.localizedNameKey))
-                                .font(DesignTokens.Typography.editorialTitle)
-                                .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                            HStack(spacing: 6) {
+                                Text(LocalizedStringKey(typewriter.localizedNameKey))
+                                    .font(DesignTokens.Typography.editorialTitle)
+                                    .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+
+                                if typewriter.isPro {
+                                    Text("PRO")
+                                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                        .foregroundStyle(DesignTokens.Colors.paperIvory)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(Capsule().fill(DesignTokens.Colors.vintageBurgundy))
+                                }
+                            }
 
                             Text(LocalizedStringKey(descriptionKey(for: typewriter.id)))
                                 .font(DesignTokens.Typography.uiCaption)
@@ -179,7 +200,7 @@ struct TypewriterPickerSheet: View {
                 )
                 .padding(.horizontal, DesignTokens.Spacing.md)
 
-                // Audition + Use Machine buttons
+                // Audition + Use Machine (or Unlock Pro) buttons
                 HStack(spacing: DesignTokens.Spacing.sm) {
                     Button {
                         audition(typewriter)
@@ -204,21 +225,25 @@ struct TypewriterPickerSheet: View {
                     .buttonStyle(.plain)
 
                     Button {
-                        hapticEngine.play(.completion)
-                        onSelect(typewriter)
-                        dismiss()
+                        if isLocked {
+                            showingProSheet = true
+                        } else {
+                            hapticEngine.play(.completion)
+                            onSelect(typewriter)
+                            dismiss()
+                        }
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: isCurrent ? "checkmark" : "desktopcomputer")
+                            Image(systemName: isLocked ? "lock.open" : (isCurrent ? "checkmark" : "desktopcomputer"))
                                 .font(.system(size: 14, weight: .medium))
-                            Text(LocalizedStringKey(isCurrent ? "typewriter.picker.using" : "typewriter.picker.use_this"))
+                            Text(LocalizedStringKey(isLocked ? "pro.action.unlock_short" : (isCurrent ? "typewriter.picker.using" : "typewriter.picker.use_this")))
                                 .font(DesignTokens.Typography.uiCallout.weight(.medium))
                         }
                         .foregroundStyle(DesignTokens.Colors.paperIvory)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .background(
                             RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
-                                .fill(isCurrent ? DesignTokens.Colors.sageAccent : DesignTokens.Colors.warmBrown)
+                                .fill(isLocked ? DesignTokens.Colors.vintageBurgundy : (isCurrent ? DesignTokens.Colors.sageAccent : DesignTokens.Colors.warmBrown))
                         )
                     }
                     .buttonStyle(.plain)
@@ -256,6 +281,8 @@ struct TypewriterPickerSheet: View {
         switch id {
         case "tw_cream_white": return "theme.typewriter.cream_white.desc"
         case "tw_sage_green": return "theme.typewriter.sage_green.desc"
+        case "tw_burgundy_velvet": return "theme.typewriter.burgundy_velvet.desc"
+        case "tw_midnight_brass": return "theme.typewriter.midnight_brass.desc"
         default: return "theme.typewriter.classic_black.desc"
         }
     }
@@ -264,6 +291,8 @@ struct TypewriterPickerSheet: View {
         switch id {
         case "tw_cream_white": return "typewriter.tone.crisp"
         case "tw_sage_green": return "typewriter.tone.mellow"
+        case "tw_burgundy_velvet": return "typewriter.tone.velvet"
+        case "tw_midnight_brass": return "typewriter.tone.deep"
         default: return "typewriter.tone.classic"
         }
     }

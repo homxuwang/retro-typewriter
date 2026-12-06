@@ -12,6 +12,7 @@ struct LetterPreviewView: View {
     @State private var showingEnvelopeFlow = false
     @State private var showingExportSheet = false
     @State private var showingDeleteConfirm = false
+    @State private var showingOpenEarlyConfirm = false
     @State private var isFavorite: Bool = false
     @State private var refreshToken: Int = 0
     @State private var measuredPaperWidth: CGFloat = 340
@@ -24,6 +25,7 @@ struct LetterPreviewView: View {
         let font = catalog.fontScheme(id: document.fontID)
         let meta = document.letterMetadata
         let isSealed = (meta?.sealedAt != nil)
+        let capsuleState = FutureLetterState.evaluate(unlockAt: meta?.unlockAt)
 
         VStack(spacing: 0) {
             ScrollView {
@@ -32,132 +34,140 @@ struct LetterPreviewView: View {
                 }
                 .frame(height: 0)
 
-                VStack(spacing: DesignTokens.Spacing.lg) {
-                    // If sealed, display the finished envelope emblem card above the letter sheet
-                    if isSealed, let meta {
-                        let envelope = catalog.envelope(id: meta.envelopeID)
-                        let seal = catalog.waxSeal(id: meta.waxSealID)
-                        let stamp = meta.stampID.map { catalog.stamp(id: $0) }
-                        VintageEnvelopeView(
-                            envelope: envelope,
-                            waxSeal: seal,
-                            stamp: stamp,
-                            recipient: meta.recipient,
-                            isSealed: true
-                        )
-                        .frame(maxWidth: 320)
-                        .padding(.top, DesignTokens.Spacing.xs)
-                    }
+                if case let .sealedUntil(unlockDate) = capsuleState, let meta {
+                    timeCapsuleCurtain(meta: meta, unlockDate: unlockDate)
+                } else {
+                    VStack(spacing: DesignTokens.Spacing.lg) {
+                        // If sealed, display the finished envelope emblem card above the letter sheet
+                        if isSealed, let meta {
+                            let envelope = catalog.envelope(id: meta.envelopeID)
+                            let seal = catalog.waxSeal(id: meta.waxSealID)
+                            let stamp = meta.stampID.map { catalog.stamp(id: $0) }
+                            VintageEnvelopeView(
+                                envelope: envelope,
+                                waxSeal: seal,
+                                stamp: stamp,
+                                recipient: meta.recipient,
+                                isSealed: true
+                            )
+                            .frame(maxWidth: 320)
+                            .padding(.top, DesignTokens.Spacing.xs)
+                        }
 
-                    // Full deterministic-ink letter paper sheet
-                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
-                        HStack {
-                            if let meta, !meta.recipient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                                Text(meta.recipient)
-                                    .font(DesignTokens.Typography.editorialSubhead)
+                        // Full deterministic-ink letter paper sheet
+                        VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                            HStack {
+                                if let meta, !meta.recipient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                    Text(meta.recipient)
+                                        .font(DesignTokens.Typography.editorialSubhead)
+                                        .foregroundStyle(Color(hex: ink.hexColor))
+                                }
+                                Spacer()
+                                Text(formattedDate)
+                                    .font(DesignTokens.Typography.monoCaption)
+                                    .tracking(1.0)
+                                    .foregroundStyle(Color(hex: ink.hexColor).opacity(0.60))
+                            }
+
+                            if !document.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                Text(document.title)
+                                    .font(DesignTokens.Typography.editorialTitle)
                                     .foregroundStyle(Color(hex: ink.hexColor))
                             }
-                            Spacer()
-                            Text(formattedDate)
-                                .font(DesignTokens.Typography.monoCaption)
-                                .tracking(1.0)
-                                .foregroundStyle(Color(hex: ink.hexColor).opacity(0.60))
-                        }
 
-                        if !document.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            Text(document.title)
-                                .font(DesignTokens.Typography.editorialTitle)
-                                .foregroundStyle(Color(hex: ink.hexColor))
-                        }
+                            Rectangle()
+                                .fill(Color(hex: paper.ruleColorHex).opacity(0.75))
+                                .frame(height: 0.8)
 
-                        Rectangle()
-                            .fill(Color(hex: paper.ruleColorHex).opacity(0.75))
-                            .frame(height: 0.8)
+                            DeterministicInkBodyView(
+                                text: document.bodyText.isEmpty ? String(localized: "editor.placeholder") : document.bodyText,
+                                renderSeed: document.unsignedRenderSeed,
+                                inkTheme: ink,
+                                fontScheme: font,
+                                width: max(220, measuredPaperWidth - 52)
+                            )
+                            .id(refreshToken)
 
-                        DeterministicInkBodyView(
-                            text: document.bodyText.isEmpty ? String(localized: "editor.placeholder") : document.bodyText,
-                            renderSeed: document.unsignedRenderSeed,
-                            inkTheme: ink,
-                            fontScheme: font,
-                            width: max(220, measuredPaperWidth - 52)
-                        )
-                        .id(refreshToken)
-
-                        if let meta, (!meta.signature.isEmpty || !meta.sender.isEmpty) {
-                            HStack {
-                                Spacer()
-                                VStack(alignment: .trailing, spacing: 4) {
-                                    if !meta.signature.isEmpty {
-                                        Text(meta.signature)
-                                            .font(.custom("CourierPrime-Italic", size: 15))
-                                            .foregroundStyle(Color(hex: ink.hexColor).opacity(0.85))
-                                    }
-                                    if !meta.sender.isEmpty {
-                                        Text(meta.sender)
-                                            .font(DesignTokens.Typography.editorialSubhead)
-                                            .foregroundStyle(Color(hex: ink.hexColor))
+                            if let meta, (!meta.signature.isEmpty || !meta.sender.isEmpty) {
+                                HStack {
+                                    Spacer()
+                                    VStack(alignment: .trailing, spacing: 4) {
+                                        if !meta.signature.isEmpty {
+                                            Text(meta.signature)
+                                                .font(.custom("CourierPrime-Italic", size: 15))
+                                                .foregroundStyle(Color(hex: ink.hexColor).opacity(0.85))
+                                        }
+                                        if !meta.sender.isEmpty {
+                                            Text(meta.sender)
+                                                .font(DesignTokens.Typography.editorialSubhead)
+                                                .foregroundStyle(Color(hex: ink.hexColor))
+                                        }
                                     }
                                 }
+                                .padding(.top, DesignTokens.Spacing.md)
                             }
-                            .padding(.top, DesignTokens.Spacing.md)
                         }
-                    }
-                    .padding(26)
-                    .background(
-                        PaperSurfaceView(
-                            paper: paper,
-                            lineHeight: FontSchemeResolver.lineHeightStep(for: font),
-                            topInset: 88,
-                            leftMarginX: 26
+                        .padding(26)
+                        .background(
+                            PaperSurfaceView(
+                                paper: paper,
+                                lineHeight: FontSchemeResolver.lineHeightStep(for: font),
+                                topInset: 88,
+                                leftMarginX: 26
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
                         )
-                        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
-                    )
-                    .overlay {
-                        StickerCanvasOverlay(
-                            placements: (document.decorations ?? []).map { DecorationPlacementSnapshot(placement: $0) },
-                            pageIndex: 0,
-                            isInteractive: false
+                        .overlay {
+                            StickerCanvasOverlay(
+                                placements: (document.decorations ?? []).map { DecorationPlacementSnapshot(placement: $0) },
+                                pageIndex: 0,
+                                isInteractive: false
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                        }
+                        .overlay(
+                            RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
+                                .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.7)
                         )
-                        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                        .analogPaperShadow()
                     }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
-                            .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.7)
-                    )
-                    .analogPaperShadow()
+                    .padding(DesignTokens.Spacing.md)
+                    .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(DesignTokens.Spacing.md)
-                .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth)
-                .frame(maxWidth: .infinity)
             }
 
             // Bottom Ritual Action Bar
             VStack(spacing: DesignTokens.Spacing.xs) {
-                Button {
-                    showingEnvelopeFlow = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: isSealed ? "seal.fill" : "envelope.badge.shield.half.filled")
-                            .font(.system(size: 15))
-                        Text(LocalizedStringKey(isSealed ? "letters.action.customize_envelope" : "letters.action.seal_envelope"))
-                            .font(DesignTokens.Typography.uiCallout.weight(.medium))
+                if !capsuleState.isTimeLocked {
+                    Button {
+                        showingEnvelopeFlow = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: isSealed ? "seal.fill" : "envelope.badge.shield.half.filled")
+                                .font(.system(size: 15))
+                            Text(LocalizedStringKey(isSealed ? "letters.action.customize_envelope" : "letters.action.seal_envelope"))
+                                .font(DesignTokens.Typography.uiCallout.weight(.medium))
+                        }
+                        .foregroundStyle(DesignTokens.Colors.paperIvory)
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
+                                .fill(DesignTokens.Colors.vintageBurgundy)
+                        )
                     }
-                    .foregroundStyle(DesignTokens.Colors.paperIvory)
-                    .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(
-                        RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
-                            .fill(DesignTokens.Colors.vintageBurgundy)
-                    )
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, DesignTokens.Spacing.md)
+                    .padding(.top, DesignTokens.Spacing.xs)
                 }
-                .buttonStyle(.plain)
-                .padding(.horizontal, DesignTokens.Spacing.md)
-                .padding(.top, DesignTokens.Spacing.xs)
 
                 HStack {
-                    toolbarButton(icon: "pencil", key: "journal.action.edit") {
-                        router.presentEditor(for: document)
+                    if !capsuleState.isTimeLocked {
+                        toolbarButton(icon: "pencil", key: "journal.action.edit") {
+                            router.presentEditor(for: document)
+                        }
+                        Spacer()
                     }
-                    Spacer()
                     toolbarButton(
                         icon: isFavorite ? "heart.fill" : "heart",
                         key: "journal.action.favorite",
@@ -168,9 +178,11 @@ struct LetterPreviewView: View {
                         try? environment.documentRepository.save()
                         router.notifyDataChanged()
                     }
-                    Spacer()
-                    toolbarButton(icon: "square.and.arrow.up", key: "editor.action.export") {
-                        showingExportSheet = true
+                    if !capsuleState.isTimeLocked {
+                        Spacer()
+                        toolbarButton(icon: "square.and.arrow.up", key: "editor.action.export") {
+                            showingExportSheet = true
+                        }
                     }
                     Spacer()
                     toolbarButton(icon: "trash", key: "editor.action.delete", tint: DesignTokens.Colors.destructiveRust) {
@@ -209,8 +221,10 @@ struct LetterPreviewView: View {
                 router: router,
                 onSealedAndRequestExport: {
                     showingEnvelopeFlow = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        showingExportSheet = true
+                    if !FutureLetterState.evaluate(unlockAt: document.letterMetadata?.unlockAt).isTimeLocked {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            showingExportSheet = true
+                        }
                     }
                 }
             )
@@ -220,9 +234,24 @@ struct LetterPreviewView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
+        .alert(String(localized: "future_letter.open_early.title"), isPresented: $showingOpenEarlyConfirm) {
+            Button(String(localized: "editor.action.cancel"), role: .cancel) {}
+            Button(String(localized: "future_letter.open_early.confirm")) {
+                document.letterMetadata?.unlockAt = nil
+                FutureLetterNotificationService.cancelReminder(for: document.id)
+                try? environment.documentRepository.save()
+                environment.typewriterEngine.soundEngine.play(.paperEject, volumeScale: 0.75)
+                environment.typewriterEngine.hapticEngine.play(.completion)
+                router.notifyDataChanged()
+                refreshToken &+= 1
+            }
+        } message: {
+            Text("future_letter.open_early.message")
+        }
         .alert(String(localized: "drafts.delete.confirm.title"), isPresented: $showingDeleteConfirm) {
             Button(String(localized: "editor.action.cancel"), role: .cancel) {}
             Button(String(localized: "editor.action.delete"), role: .destructive) {
+                FutureLetterNotificationService.cancelReminder(for: document.id)
                 try? environment.documentRepository.delete(document)
                 router.notifyDataChanged()
                 dismiss()
@@ -230,6 +259,71 @@ struct LetterPreviewView: View {
         } message: {
             Text("drafts.delete.confirm.message")
         }
+    }
+
+    private func timeCapsuleCurtain(meta: LetterMetadata, unlockDate: Date) -> some View {
+        let envelope = catalog.envelope(id: meta.envelopeID)
+        let seal = catalog.waxSeal(id: meta.waxSealID)
+        let stamp = meta.stampID.map { catalog.stamp(id: $0) }
+        let formattedUnlock = unlockDate.formatted(date: .long, time: .omitted)
+
+        return VStack(spacing: DesignTokens.Spacing.lg) {
+            VintageEnvelopeView(
+                envelope: envelope,
+                waxSeal: seal,
+                stamp: stamp,
+                recipient: meta.recipient,
+                isSealed: true
+            )
+            .frame(maxWidth: 330)
+            .padding(.top, DesignTokens.Spacing.xl)
+
+            VStack(spacing: 8) {
+                Text("future_letter.sealed.title")
+                    .font(DesignTokens.Typography.editorialTitle)
+                    .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+
+                Text(formattedUnlock)
+                    .font(DesignTokens.Typography.monoCaption)
+                    .tracking(1.1)
+                    .foregroundStyle(DesignTokens.Colors.vintageBurgundy)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
+                    .background(
+                        Capsule()
+                            .fill(DesignTokens.Colors.vintageBurgundy.opacity(0.12))
+                    )
+
+                Text("future_letter.sealed.subtitle")
+                    .font(DesignTokens.Typography.uiCaption)
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, DesignTokens.Spacing.lg)
+            }
+
+            Button {
+                showingOpenEarlyConfirm = true
+            } label: {
+                Text("future_letter.action.open_early")
+                    .font(DesignTokens.Typography.uiCaption.weight(.medium))
+                    .foregroundStyle(DesignTokens.Colors.warmBrown)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+                    .background(
+                        Capsule()
+                            .fill(DesignTokens.Colors.surfaceElevated)
+                            .overlay(
+                                Capsule()
+                                    .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.9)
+                            )
+                    )
+            }
+            .buttonStyle(.plain)
+            .padding(.top, DesignTokens.Spacing.sm)
+        }
+        .padding(DesignTokens.Spacing.lg)
+        .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth)
+        .frame(maxWidth: .infinity)
     }
 
     private func toolbarButton(
@@ -285,6 +379,8 @@ struct EnvelopeCustomizationView: View {
     @State private var selectedStampID: String = "stamp_botanical_fern"
     @State private var activeTab: EnvelopePickerTab = .envelope
     @State private var isEnvelopeSealed: Bool = false
+    @State private var isTimeCapsuleEnabled: Bool = false
+    @State private var unlockDate: Date = Calendar.current.date(byAdding: .day, value: 30, to: Date()) ?? Date().addingTimeInterval(86_400 * 30)
 
     private let catalog = ThemeCatalog.shared
 
@@ -398,6 +494,43 @@ struct EnvelopeCustomizationView: View {
                     .padding(.vertical, DesignTokens.Spacing.xs)
                 }
 
+                // Optional "Write to Future Self" Time Capsule sealing toggle
+                VStack(spacing: DesignTokens.Spacing.xs) {
+                    Toggle(isOn: $isTimeCapsuleEnabled) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "hourglass")
+                                .font(.system(size: 13))
+                                .foregroundStyle(DesignTokens.Colors.vintageBurgundy)
+                            Text("future_letter.toggle.label")
+                                .font(DesignTokens.Typography.uiCallout)
+                                .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                        }
+                    }
+                    .tint(DesignTokens.Colors.vintageBurgundy)
+
+                    if isTimeCapsuleEnabled {
+                        DatePicker(
+                            String(localized: "future_letter.picker.unlock_date"),
+                            selection: $unlockDate,
+                            in: (Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date().addingTimeInterval(86_400))...,
+                            displayedComponents: [.date]
+                        )
+                        .font(DesignTokens.Typography.uiCaption)
+                        .tint(DesignTokens.Colors.warmBrown)
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                        .fill(DesignTokens.Colors.surfaceElevated)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                                .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
+                        )
+                )
+                .padding(.horizontal, DesignTokens.Spacing.md)
+
                 Spacer()
 
                 Button {
@@ -437,6 +570,10 @@ struct EnvelopeCustomizationView: View {
                     selectedWaxSealID = meta.waxSealID
                     selectedStampID = meta.stampID ?? "stamp_botanical_fern"
                     isEnvelopeSealed = (meta.sealedAt != nil)
+                    if let existingUnlock = meta.unlockAt, existingUnlock > Date() {
+                        isTimeCapsuleEnabled = true
+                        unlockDate = existingUnlock
+                    }
                 }
             }
         }
@@ -450,6 +587,25 @@ struct EnvelopeCustomizationView: View {
         document.letterMetadata?.waxSealID = selectedWaxSealID
         document.letterMetadata?.stampID = selectedStampID
         document.letterMetadata?.sealedAt = Date()
+        if isTimeCapsuleEnabled {
+            let scheduledDate = max(
+                Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date().addingTimeInterval(86_400),
+                unlockDate
+            )
+            document.letterMetadata?.unlockAt = scheduledDate
+            let docID = document.id
+            let docTitle = document.title
+            Task {
+                _ = await FutureLetterNotificationService.scheduleUnlockReminder(
+                    documentID: docID,
+                    title: docTitle,
+                    unlockDate: scheduledDate
+                )
+            }
+        } else {
+            document.letterMetadata?.unlockAt = nil
+            FutureLetterNotificationService.cancelReminder(for: document.id)
+        }
         document.status = .completed
         document.updatedAt = Date()
         try? environment.documentRepository.save()

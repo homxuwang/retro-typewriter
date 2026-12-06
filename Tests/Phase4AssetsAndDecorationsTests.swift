@@ -6,8 +6,10 @@ final class Phase4AssetsAndDecorationsTests: XCTestCase {
     func testFullMVPAssetCatalogCountsAndAcousticSignatures() {
         let catalog = ThemeCatalog(bundle: .main)
 
-        XCTAssertEqual(catalog.typewriters.count, 3)
-        XCTAssertEqual(catalog.papers.count, 6)
+        XCTAssertEqual(catalog.typewriters.filter(\.isFree).count, 3)
+        XCTAssertGreaterThanOrEqual(catalog.typewriters.count, 3)
+        XCTAssertEqual(catalog.papers.filter(\.isFree).count, 6)
+        XCTAssertGreaterThanOrEqual(catalog.papers.count, 6)
         XCTAssertEqual(catalog.inks.count, 5)
         XCTAssertEqual(catalog.fonts.count, 3)
         XCTAssertEqual(catalog.envelopes.count, 4)
@@ -18,9 +20,9 @@ final class Phase4AssetsAndDecorationsTests: XCTestCase {
         XCTAssertEqual(catalog.letterTemplates.count, 8)
         XCTAssertEqual(catalog.postcardTemplates.count, 5)
 
-        // Verify all 3 typewriters have distinct pitch shifts for differentiated acoustics
+        // Verify all typewriters have distinct pitch shifts for differentiated acoustics
         let pitches = Set(catalog.typewriters.map(\.pitchShiftCents))
-        XCTAssertEqual(pitches.count, 3)
+        XCTAssertEqual(pitches.count, catalog.typewriters.count)
 
         // Verify all 12 sticker artwork kinds are represented
         let artworkKinds = Set(catalog.stickers.map(\.artwork))
@@ -176,11 +178,11 @@ final class Phase4AssetsAndDecorationsTests: XCTestCase {
         let entitlement = FreeMVPStoreEntitlementService()
         let catalog = ThemeCatalog.shared
 
-        for tw in catalog.typewriters { XCTAssertTrue(entitlement.canUseAsset(tw)) }
-        for paper in catalog.papers { XCTAssertTrue(entitlement.canUseAsset(paper)) }
-        for ink in catalog.inks { XCTAssertTrue(entitlement.canUseAsset(ink)) }
-        for font in catalog.fonts { XCTAssertTrue(entitlement.canUseAsset(font)) }
-        for sticker in catalog.stickers { XCTAssertTrue(entitlement.canUseAsset(sticker)) }
+        for tw in catalog.typewriters.filter(\.isFree) { XCTAssertTrue(entitlement.canUseAsset(tw)) }
+        for paper in catalog.papers.filter(\.isFree) { XCTAssertTrue(entitlement.canUseAsset(paper)) }
+        for ink in catalog.inks.filter(\.isFree) { XCTAssertTrue(entitlement.canUseAsset(ink)) }
+        for font in catalog.fonts.filter(\.isFree) { XCTAssertTrue(entitlement.canUseAsset(font)) }
+        for sticker in catalog.stickers.filter(\.isFree) { XCTAssertTrue(entitlement.canUseAsset(sticker)) }
 
         let doc = Document(documentType: .journal, bodyText: "User's personal writing must never be paywalled.")
         XCTAssertTrue(entitlement.canEditExistingDocument(doc))
