@@ -51,6 +51,10 @@ final class Phase4AssetsAndDecorationsTests: XCTestCase {
             XCTAssertEqual(vm.currentDocument.renderSeed, originalSeed)
             XCTAssertEqual(vm.currentDocument.typewriterID, tw.id)
             XCTAssertEqual(engine.soundEngine.pitchShiftCents, Float(tw.pitchShiftCents), accuracy: 0.01)
+            // Exercise every polyphonic player node in the pool (>8 rapid cues) without crashing
+            for _ in 0..<4 {
+                engine.soundEngine.play(.keyStrike, volumeScale: 0.5)
+            }
         }
 
         for font in vm.availableFonts {

@@ -33,6 +33,7 @@ final class TypewriterSoundEngine {
     }
 
     private let audioEngine = AVAudioEngine()
+    private let subMixerNode = AVAudioMixerNode()
     private let pitchNode = AVAudioUnitTimePitch()
     private var playerNodes: [AVAudioPlayerNode] = []
     private var nextNodeIndex: Int = 0
@@ -90,6 +91,11 @@ final class TypewriterSoundEngine {
         let node = playerNodes[nextNodeIndex]
         nextNodeIndex = (nextNodeIndex + 1) % playerNodes.count
 
+        guard node.engine != nil,
+              !audioEngine.outputConnectionPoints(for: node, outputBus: 0).isEmpty else {
+            return
+        }
+
         // Subtle organic loudness jitter so rapid typing feels mechanical rather than synthetic.
         let organicGain: Float = cue == .keyStrike ? Float.random(in: 0.88...1.0) : 1.0
         node.volume = max(0.0, min(1.0, volumeScale * organicGain))
@@ -146,16 +152,21 @@ final class TypewriterSoundEngine {
     // MARK: - Private Setup
 
     private func setupAudioGraph(poolSize: Int) {
+        // Connect polyphonic player nodes into a multi-input AVAudioMixerNode first,
+        // then feed the single-input AVAudioUnitTimePitch into mainMixerNode.
+        audioEngine.attach(subMixerNode)
         audioEngine.attach(pitchNode)
         pitchNode.pitch = pitchShiftCents
-        audioEngine.connect(pitchNode, to: audioEngine.mainMixerNode, format: audioFormat)
 
         for _ in 0..<poolSize {
             let node = AVAudioPlayerNode()
             audioEngine.attach(node)
-            audioEngine.connect(node, to: pitchNode, format: audioFormat)
+            audioEngine.connect(node, to: subMixerNode, format: audioFormat)
             playerNodes.append(node)
         }
+
+        audioEngine.connect(subMixerNode, to: pitchNode, format: audioFormat)
+        audioEngine.connect(pitchNode, to: audioEngine.mainMixerNode, format: audioFormat)
         audioEngine.mainMixerNode.outputVolume = volume
         audioEngine.prepare()
     }
