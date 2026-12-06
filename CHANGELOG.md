@@ -6,6 +6,16 @@
 
 ## [Unreleased]
 
+### Phase 3 — 信件与明信片 + 完整导出系统 (2026-12-06)
+#### Added
+- 新增全配置化信件与明信片素材 Manifest：2 款信纸（纯棉信纸、复古航空信纸）、4 款信封、3 款火漆印章、6 款邮票、3 款动态日期邮戳、8 款信件模板、5 款明信片模板。
+- 实现 Core Graphics 共享矢量文具渲染 `StationeryArtworkViews.swift`（6 枚齿孔插画邮票、3 款动态日期邮戳、3 款立体火漆浮雕与可开合互动信封）及 `VintagePhotoFilter.swift`（5 款 CoreImage 复古滤镜），并新增 `waxSealStamp` 火漆盖章音效。
+- 扩展统一 `TypewriterEditorView` / `TypewriterEditorViewModel` 支持 `.letter`（收件人/寄件人/落款与换模板零丢字）与 `.postcard`（正面照片/模板/滤镜 ⇄ 背面统一打字机引擎书写与邮票/邮戳/地址设置）。
+- 实现复古信件完整创作仪式：`LetterTemplatePickerView` → 统一编辑器 → `LetterPreviewView` → `EnvelopeCustomizationView`（折纸装封 + 火漆盖章动效与音效）。
+- 实现双面明信片 `PostcardFrontEditorPanel` 与 `PostcardPreviewView`（支持 3D 翻转与 Reduce Motion 淡入降级），并升级 `CorrespondenceHubView` 为完整信封卡片与双列明信片收藏页。
+- 实现 `CorrespondenceRenderEngine.swift` 与统一 `CorrespondenceExportSheet.swift`：支持原始比例 PNG/JPEG、4:5 社交图、多页 A4 PDF、明信片正面/背面/正反组合长图/双页 PDF 与系统分享。
+- 扩充 `Localizable.xcstrings` 至 243 条中英双语键值；新增 `CorrespondenceFlowTests` 与 `CorrespondenceRenderTests`，全量 23/23 单元测试通过。
+
 ### Phase 2 — 日记模块与书桌首页 (2026-12-05)
 #### Added
 - 实现自适应四入口主架构 `MainShellView`（iPhone 4-Tab Bar / iPad `NavigationSplitView`）、`AppRouter` 与 3 步可跳过复古引导页 `OnboardingView`（含可试敲机械键）。

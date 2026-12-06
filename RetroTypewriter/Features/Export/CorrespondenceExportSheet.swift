@@ -312,9 +312,10 @@ struct CorrespondenceExportSheet: View {
                         imgOut = try CorrespondenceRenderEngine.renderPostcardCombined(snapshot: snapshot, encoding: .png)
                         pdfOut = try CorrespondenceRenderEngine.renderPostcardDualPagePDF(snapshot: snapshot)
                     }
+                    let finalPDF = pdfOut
                     await MainActor.run {
                         self.renderedImage = imgOut
-                        self.renderedPDF = pdfOut
+                        self.renderedPDF = finalPDF
                         self.isRendering = false
                     }
                 } catch {
@@ -353,9 +354,10 @@ struct CorrespondenceExportSheet: View {
                         imgOut = try CorrespondenceRenderEngine.renderLetterImage(snapshot: snapshot, aspectRatio: .original, encoding: .png)
                         pdfOut = try CorrespondenceRenderEngine.renderLetterA4PDF(snapshot: snapshot)
                     }
+                    let finalPDF = pdfOut
                     await MainActor.run {
                         self.renderedImage = imgOut
-                        self.renderedPDF = pdfOut
+                        self.renderedPDF = finalPDF
                         self.isRendering = false
                     }
                 } catch {
@@ -398,9 +400,10 @@ struct CorrespondenceExportSheet: View {
                         imgOut = RenderedImageOutput(image: pngOut.image, data: pngOut.pngData, encoding: .png, pixelSize: pngOut.pixelSize)
                         pdfOut = try DocumentRenderEngine.renderA4PDF(snapshot: snapshot)
                     }
+                    let finalPDF = pdfOut
                     await MainActor.run {
                         self.renderedImage = imgOut
-                        self.renderedPDF = pdfOut
+                        self.renderedPDF = finalPDF
                         self.isRendering = false
                     }
                 } catch {

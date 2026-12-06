@@ -27,4 +27,4 @@
 |---|---|---|---|---|
 | **KI-003** | 中 | 真实录制的机械打字机干声采样（`key_01..06.caf` 等）尚未入库；Phase 1 已内置 `MechanicalSoundSynthesizer` 物理建模 PCM 合成基线保证完整可听体验与零版权风险。 | Phase 1 音效终验 / Phase 4 | 只需将真实录音 `key_01..06.caf`、`space.caf`、`backspace.caf`、`carriage_return.caf`、`margin_bell.caf`、`platen_roll.caf`、`paper_eject.caf` 放入 `RetroTypewriter/Resources/Sounds/`，引擎会自动优先加载无需改代码。 |
 | **KI-004** | 低 | `Courier Prime` (SIL OFL 1.1) 已于 Phase 1 入库；其余 3 个字体（Special Elite、Noto Serif SC 精简版、LXGW WenKai Lite）计划于 Phase 4 入库（Phase 1 中文采用系统宋体/苹方级联回退）。 | Phase 4 | Phase 4 下载并登记许可证入库。 |
-| **KI-005** | 中 | 8 种原创手绘心情与 5 种手绘天气矢量已于 Phase 2 完成；剩余 Phase 3 / Phase 4 资产（6 邮票、3 火漆纹章、12 贴纸）待后续阶段绘制或精修入库。 | Phase 3 / Phase 4 | 按 `Docs/ASSET_MANIFEST.md` 统一暖棕线宽与柔和复古配色分阶段交付。 |
+| **KI-005** | 低 | 8 心情、5 天气、6 邮票、3 火漆纹章、3 动态邮戳均已于 Phase 2–3 通过原创矢量渲染完成；剩余 Phase 4 资产为 12 个装饰贴纸（连同 2 款新增纸张与 2 款新增打字机主题一并交付）。 | Phase 4 | Phase 4 按 `Docs/ASSET_MANIFEST.md` 统一复古手帐画风交付。 |

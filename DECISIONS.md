@@ -78,3 +78,13 @@
 - **日期**：2026-12-05 | **状态**：已采纳（Phase 2 实装）
 - **决策**：相册选图经 `UIGraphicsImageRenderer` 重绘缩放为 ≤2400px 主图与 ≤480px 缩略图写入 `<Application Support>/RetroTypewriter/Media/<documentID>/`，SwiftData 仅记录相对路径与 SHA-256 校验和；删除作品时先提交 SwiftData 事务成功后再删除磁盘目录，并辅以冷启动延迟孤立目录清理（10 分钟安全期）。
 - **理由**：防止 SwiftData SQLite 膨胀、自动剥离照片 GPS 隐私元数据、避免 iOS 容器路径更新导致破图，并确保数据库异常回滚时绝不误删磁盘照片。
+
+## ADR-014：邮票、动态日期邮戳、火漆与明信片正反面共用 Core Graphics 绘制管线
+- **日期**：2026-12-06 | **状态**：已采纳（Phase 3 实装）
+- **决策**：`StationeryRenderer` 与 `CorrespondenceRenderEngine.drawPostcardFront/Back` 均采用 Core Graphics + Core Text 实现，SwiftUI 实时预览通过 `Canvas.withCGContext` 直接调用同一绘制函数，与离线 PNG/JPEG/PDF 导出共享 100% 相同渲染逻辑。
+- **理由**：彻底消除预览与导出之间的版式/字迹/邮票位置差异，保证 300 DPI PDF 矢量清晰锐利且包体零位图膨胀。
+
+## ADR-015：明信片正面采用 CoreImage 非破坏式复古滤镜
+- **日期**：2026-12-06 | **状态**：已采纳（Phase 3 实装）
+- **决策**：沙箱中始终保存清晰原图（已剥离 GPS EXIF），`PostcardMetadata.filterID` 仅存储滤镜标识，预览与导出时按需经 `VintagePhotoFilter` 实时渲染。
+- **理由**：用户可无限次来回切换 5 种滤镜而不产生多次 JPEG 压缩画质劣化。
