@@ -25,7 +25,12 @@ final class Phase5ReleaseReadinessTests: XCTestCase {
             hasMarkedText: false,
             marginBellColumn: TextDiffAnalyzer.defaultMarginBellColumn
         )
-        XCTAssertEqual(pasteEvents, [.batchPaste])
+        XCTAssertEqual(pasteEvents.count, 1)
+        if case let .batchPaste(charCount) = pasteEvents.first {
+            XCTAssertGreaterThanOrEqual(charCount, 10_000)
+        } else {
+            XCTFail("Expected single .batchPaste event, got \(pasteEvents)")
+        }
 
         // Render multi-page A4 PDF offscreen and verify multi-page structure + valid PDF header
         let catalog = ThemeCatalog.shared
@@ -85,11 +90,11 @@ final class Phase5ReleaseReadinessTests: XCTestCase {
         journalVM.reload()
         XCTAssertEqual(journalVM.allJournals.count, 500)
 
-        journalVM.searchText = "Kyoto Rainy"
+        journalVM.searchQuery = "Kyoto Rainy"
         XCTAssertEqual(journalVM.filteredJournals.count, 1)
         XCTAssertEqual(journalVM.filteredJournals.first?.title, "Kyoto Rainy Cafe Special")
 
-        journalVM.searchText = ""
+        journalVM.searchQuery = ""
         journalVM.favoritesOnly = true
         XCTAssertEqual(journalVM.filteredJournals.count, 20)
 
