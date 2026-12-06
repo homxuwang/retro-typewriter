@@ -34,5 +34,41 @@
     "marginLineColorHex": "#D9A8A8",
     "grainOpacity": 0.07,
     "vignetteStrength": 0.06
+  },
+  {
+    "id": "paper_cotton_letter",
+    "type": "paper",
+    "localizedNameKey": "theme.paper.cotton_letter",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "backgroundHex": "#FAF7F0",
+    "darkModeBackgroundHex": "#EAE5DA",
+    "ruleStyle": "cottonFrame",
+    "ruleColorHex": "#D9CEBC",
+    "marginLineColorHex": "#C89999",
+    "grainOpacity": 0.075,
+    "vignetteStrength": 0.05
+  },
+  {
+    "id": "paper_airmail_vintage",
+    "type": "paper",
+    "localizedNameKey": "theme.paper.airmail_vintage",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "backgroundHex": "#F7F4EC",
+    "darkModeBackgroundHex": "#E7E2D7",
+    "ruleStyle": "airmail",
+    "ruleColorHex": "#4D6988",
+    "marginLineColorHex": "#A6585D",
+    "grainOpacity": 0.065,
+    "vignetteStrength": 0.05
   }
 ]

@@ -10,6 +10,7 @@ enum TypewriterSoundCue: String, CaseIterable, Sendable {
     case marginBell
     case platenRoll
     case paperEject
+    case waxSealStamp
 }
 
 /// Low-latency polyphonic mechanical sound engine backed by `AVAudioEngine`.

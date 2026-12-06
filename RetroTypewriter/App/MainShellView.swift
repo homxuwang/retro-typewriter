@@ -31,6 +31,8 @@ struct MainShellView: View {
         .fullScreenCover(item: $router.activeEditorSession) { session in
             TypewriterEditorView(
                 viewModel: environment.makeEditorViewModel(for: session.document),
+                environment: environment,
+                router: router,
                 onClose: {
                     router.dismissEditor()
                 }

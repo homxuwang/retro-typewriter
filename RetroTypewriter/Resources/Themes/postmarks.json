@@ -1,0 +1,41 @@
+[
+  {
+    "id": "postmark_circle_waves",
+    "type": "postmark",
+    "localizedNameKey": "theme.postmark.circle_waves",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "style": "circleWaves",
+    "inkHex": "#4B443E"
+  },
+  {
+    "id": "postmark_airmail_rect",
+    "type": "postmark",
+    "localizedNameKey": "theme.postmark.airmail_rect",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "style": "airmailRect",
+    "inkHex": "#3A5470"
+  },
+  {
+    "id": "postmark_botanical_ring",
+    "type": "postmark",
+    "localizedNameKey": "theme.postmark.botanical_ring",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "style": "botanicalRing",
+    "inkHex": "#7A4348"
+  }
+]

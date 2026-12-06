@@ -2,11 +2,14 @@ import PhotosUI
 import SwiftUI
 
 /// Unified immersive typewriter editor shared across Journal, Letters, and Postcards.
+/// Zero duplicate editors: document-type specifics are injected via slim contextual ribbons.
 struct TypewriterEditorView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
     @State var viewModel: TypewriterEditorViewModel
+    let environment: AppEnvironment
+    let router: AppRouter?
     var onClose: (() -> Void)? = nil
 
     @State private var showingSettingsSheet = false
@@ -15,6 +18,9 @@ struct TypewriterEditorView: View {
     @State private var showingMoodPicker = false
     @State private var showingTagsSheet = false
     @State private var showingDatePickerSheet = false
+    @State private var showingEnvelopeSheet = false
+    @State private var showingPostcardDetailsSheet = false
+    @State private var showingLetterHeaderFields = true
     @State private var selectedPhotoItem: PhotosPickerItem?
 
     var body: some View {
@@ -32,32 +38,44 @@ struct TypewriterEditorView: View {
                     journalMetadataRibbon
                         .padding(.horizontal, DesignTokens.Spacing.md)
                         .padding(.bottom, DesignTokens.Spacing.xs)
+                } else if viewModel.isLetterDocument {
+                    letterMetadataRibbon
+                        .padding(.horizontal, DesignTokens.Spacing.md)
+                        .padding(.bottom, DesignTokens.Spacing.xs)
+                } else if viewModel.isPostcardDocument {
+                    postcardSideRibbon
+                        .padding(.horizontal, DesignTokens.Spacing.md)
+                        .padding(.bottom, DesignTokens.Spacing.xs)
                 }
 
-                // Paper Stage resting above the 2.5D mechanical typewriter platen
-                paperStage
-                    .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth)
-                    .padding(.horizontal, DesignTokens.Spacing.md)
-                    .offset(
-                        x: viewModel.engine.animationState.carriageShiftX,
-                        y: viewModel.engine.animationState.paperInsertionOffsetY
-                    )
-                    .zIndex(1)
+                if viewModel.isPostcardDocument && viewModel.editingPostcardFront {
+                    PostcardFrontEditorPanel(viewModel: viewModel)
+                } else {
+                    // Paper Stage resting above the 2.5D mechanical typewriter platen
+                    paperStage
+                        .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth)
+                        .padding(.horizontal, DesignTokens.Spacing.md)
+                        .offset(
+                            x: viewModel.engine.animationState.carriageShiftX,
+                            y: viewModel.engine.animationState.paperInsertionOffsetY
+                        )
+                        .zIndex(1)
 
-                // 2.5D Layered Mechanical Typewriter Deck
-                TypewriterMachineView(
-                    theme: viewModel.activeTypewriter,
-                    animationState: viewModel.engine.animationState,
-                    onCarriageReturnTap: {
-                        viewModel.triggerCarriageReturn()
-                    },
-                    onSwitchKeyboardTap: {
-                        viewModel.toggleKeyboardMode()
-                    },
-                    keyboardMode: viewModel.keyboardMode
-                )
-                .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth + 24)
-                .zIndex(2)
+                    // 2.5D Layered Mechanical Typewriter Deck
+                    TypewriterMachineView(
+                        theme: viewModel.activeTypewriter,
+                        animationState: viewModel.engine.animationState,
+                        onCarriageReturnTap: {
+                            viewModel.triggerCarriageReturn()
+                        },
+                        onSwitchKeyboardTap: {
+                            viewModel.toggleKeyboardMode()
+                        },
+                        keyboardMode: viewModel.keyboardMode
+                    )
+                    .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth + 24)
+                    .zIndex(2)
+                }
             }
         }
         .sheet(isPresented: $showingSettingsSheet) {
@@ -66,16 +84,33 @@ struct TypewriterEditorView: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingPagesSheet) {
-            SavedPagesSheet(
-                viewModel: viewModel,
-                reduceMotion: reduceMotion
-            )
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+            SavedPagesSheet(viewModel: viewModel, reduceMotion: reduceMotion)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingExportSheet) {
-            ExportPreviewSheet(viewModel: viewModel)
+            CorrespondenceExportSheet(document: viewModel.currentDocument, environment: environment)
                 .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showingEnvelopeSheet) {
+            if let router {
+                EnvelopeCustomizationView(
+                    document: viewModel.currentDocument,
+                    environment: environment,
+                    router: router,
+                    onSealedAndRequestExport: {
+                        showingEnvelopeSheet = false
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            showingExportSheet = true
+                        }
+                    }
+                )
+            }
+        }
+        .sheet(isPresented: $showingPostcardDetailsSheet) {
+            PostcardBackDetailsSheet(viewModel: viewModel)
+                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingMoodPicker) {
@@ -191,24 +226,44 @@ struct TypewriterEditorView: View {
             Spacer()
 
             HStack(spacing: 6) {
-                Button {
-                    viewModel.toggleFavorite()
-                } label: {
-                    Image(systemName: viewModel.isFavorite ? "heart.fill" : "heart")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(viewModel.isFavorite ? DesignTokens.Colors.vintageBurgundy : DesignTokens.Colors.inkPrimaryUI)
-                        .frame(width: 38, height: 38)
-                        .background(
-                            Circle()
-                                .fill(DesignTokens.Colors.surfaceElevated)
-                                .overlay(
-                                    Circle()
-                                        .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
-                                )
-                        )
+                if viewModel.isLetterDocument && router != nil {
+                    Button {
+                        viewModel.textController.dismissKeyboard()
+                        viewModel.flushAutoSaveNow()
+                        showingEnvelopeSheet = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "seal.fill")
+                                .font(.system(size: 12))
+                            Text("letters.action.seal_short")
+                                .font(DesignTokens.Typography.uiCaption.weight(.medium))
+                        }
+                        .foregroundStyle(DesignTokens.Colors.paperIvory)
+                        .padding(.horizontal, 10)
+                        .frame(height: 36)
+                        .background(Capsule().fill(DesignTokens.Colors.vintageBurgundy))
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button {
+                        viewModel.toggleFavorite()
+                    } label: {
+                        Image(systemName: viewModel.isFavorite ? "heart.fill" : "heart")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(viewModel.isFavorite ? DesignTokens.Colors.vintageBurgundy : DesignTokens.Colors.inkPrimaryUI)
+                            .frame(width: 36, height: 36)
+                            .background(
+                                Circle()
+                                    .fill(DesignTokens.Colors.surfaceElevated)
+                                    .overlay(
+                                        Circle()
+                                            .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
+                                    )
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("journal.action.favorite"))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("journal.action.favorite"))
 
                 Button {
                     showingSettingsSheet = true
@@ -216,7 +271,7 @@ struct TypewriterEditorView: View {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
-                        .frame(width: 38, height: 38)
+                        .frame(width: 36, height: 36)
                         .background(
                             Circle()
                                 .fill(DesignTokens.Colors.surfaceElevated)
@@ -231,17 +286,14 @@ struct TypewriterEditorView: View {
 
                 Button {
                     viewModel.textController.dismissKeyboard()
-                    viewModel.prepareExports()
+                    viewModel.flushAutoSaveNow()
                     showingExportSheet = true
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(DesignTokens.Colors.paperIvory)
-                        .frame(width: 38, height: 38)
-                        .background(
-                            Circle()
-                                .fill(DesignTokens.Colors.warmBrown)
-                        )
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(DesignTokens.Colors.warmBrown))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("editor.action.export"))
@@ -249,12 +301,11 @@ struct TypewriterEditorView: View {
         }
     }
 
-    // MARK: - Slim Journal Metadata Ribbon
+    // MARK: - Contextual Ribbons (Journal / Letter / Postcard)
 
     private var journalMetadataRibbon: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DesignTokens.Spacing.xs) {
-                // Mood Pill
                 Button {
                     showingMoodPicker = true
                 } label: {
@@ -266,7 +317,6 @@ struct TypewriterEditorView: View {
                 }
                 .buttonStyle(.plain)
 
-                // Weather Menu
                 Menu {
                     ForEach(WeatherType.allCases, id: \.self) { weather in
                         Button {
@@ -291,15 +341,12 @@ struct TypewriterEditorView: View {
                     }
                 }
 
-                // Date Pill
                 Button {
                     showingDatePickerSheet = true
                 } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "calendar")
-                            .font(.system(size: 11))
-                        Text(formattedShortDate)
-                            .font(DesignTokens.Typography.monoCaption)
+                        Image(systemName: "calendar").font(.system(size: 11))
+                        Text(formattedShortDate).font(DesignTokens.Typography.monoCaption)
                     }
                     .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
                     .padding(.horizontal, 10)
@@ -307,27 +354,20 @@ struct TypewriterEditorView: View {
                     .background(
                         Capsule()
                             .fill(DesignTokens.Colors.surfaceElevated)
-                            .overlay(
-                                Capsule()
-                                    .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
-                            )
+                            .overlay(Capsule().stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8))
                     )
                 }
                 .buttonStyle(.plain)
 
-                // Tags Pill
                 Button {
                     showingTagsSheet = true
                 } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "tag")
-                            .font(.system(size: 11))
+                        Image(systemName: "tag").font(.system(size: 11))
                         if viewModel.tags.isEmpty {
-                            Text("journal.meta.tags")
-                                .font(DesignTokens.Typography.uiCaption)
+                            Text("journal.meta.tags").font(DesignTokens.Typography.uiCaption)
                         } else {
-                            Text("#\(viewModel.tags.count)")
-                                .font(DesignTokens.Typography.monoCaption)
+                            Text("#\(viewModel.tags.count)").font(DesignTokens.Typography.monoCaption)
                         }
                     }
                     .foregroundStyle(viewModel.tags.isEmpty ? DesignTokens.Colors.secondaryText : DesignTokens.Colors.warmBrown)
@@ -336,26 +376,19 @@ struct TypewriterEditorView: View {
                     .background(
                         Capsule()
                             .fill(DesignTokens.Colors.surfaceElevated)
-                            .overlay(
-                                Capsule()
-                                    .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
-                            )
+                            .overlay(Capsule().stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8))
                     )
                 }
                 .buttonStyle(.plain)
 
-                // PhotosUI Picker Pill
                 let photoCount = viewModel.attachments.count
                 PhotosPicker(selection: $selectedPhotoItem, matching: .images, photoLibrary: .shared()) {
                     HStack(spacing: 4) {
-                        Image(systemName: "photo")
-                            .font(.system(size: 11))
+                        Image(systemName: "photo").font(.system(size: 11))
                         if photoCount == 0 {
-                            Text("journal.meta.photo")
-                                .font(DesignTokens.Typography.uiCaption)
+                            Text("journal.meta.photo").font(DesignTokens.Typography.uiCaption)
                         } else {
-                            Text("\(photoCount)")
-                                .font(DesignTokens.Typography.monoCaption)
+                            Text("\(photoCount)").font(DesignTokens.Typography.monoCaption)
                         }
                     }
                     .foregroundStyle(photoCount == 0 ? DesignTokens.Colors.secondaryText : DesignTokens.Colors.sageAccent)
@@ -364,10 +397,7 @@ struct TypewriterEditorView: View {
                     .background(
                         Capsule()
                             .fill(DesignTokens.Colors.surfaceElevated)
-                            .overlay(
-                                Capsule()
-                                    .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
-                            )
+                            .overlay(Capsule().stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8))
                     )
                 }
             }
@@ -376,12 +406,129 @@ struct TypewriterEditorView: View {
         .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth)
     }
 
+    private var letterMetadataRibbon: some View {
+        VStack(spacing: DesignTokens.Spacing.xs) {
+            HStack {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        showingLetterHeaderFields.toggle()
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: showingLetterHeaderFields ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text("letters.editor.addressing")
+                            .font(DesignTokens.Typography.uiCaption)
+                    }
+                    .foregroundStyle(DesignTokens.Colors.warmBrown)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                Button {
+                    showingDatePickerSheet = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "calendar").font(.system(size: 11))
+                        Text(formattedShortDate).font(DesignTokens.Typography.monoCaption)
+                    }
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                }
+                .buttonStyle(.plain)
+            }
+
+            if showingLetterHeaderFields {
+                VStack(spacing: 6) {
+                    HStack(spacing: DesignTokens.Spacing.xs) {
+                        TextField(
+                            String(localized: "letters.field.recipient"),
+                            text: Binding(
+                                get: { viewModel.letterRecipient },
+                                set: { viewModel.setLetterRecipient($0) }
+                            )
+                        )
+                        .font(DesignTokens.Typography.uiCaption)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(compactFieldBG)
+
+                        TextField(
+                            String(localized: "letters.field.sender"),
+                            text: Binding(
+                                get: { viewModel.letterSender },
+                                set: { viewModel.setLetterSender($0) }
+                            )
+                        )
+                        .font(DesignTokens.Typography.uiCaption)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(compactFieldBG)
+                    }
+
+                    TextField(
+                        String(localized: "letters.field.signature"),
+                        text: Binding(
+                            get: { viewModel.letterSignature },
+                            set: { viewModel.setLetterSignature($0) }
+                        )
+                    )
+                    .font(DesignTokens.Typography.uiCaption)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(compactFieldBG)
+                }
+            }
+        }
+        .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth)
+    }
+
+    private var postcardSideRibbon: some View {
+        HStack(spacing: DesignTokens.Spacing.sm) {
+            Picker("", selection: $viewModel.editingPostcardFront) {
+                Text("postcard.side.front").tag(true)
+                Text("postcard.side.back").tag(false)
+            }
+            .pickerStyle(.segmented)
+
+            if !viewModel.editingPostcardFront {
+                Button {
+                    showingPostcardDetailsSheet = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "stamp")
+                            .font(.system(size: 12))
+                        Text("postcard.back.stamp_address")
+                            .font(DesignTokens.Typography.uiCaption)
+                    }
+                    .foregroundStyle(DesignTokens.Colors.warmBrown)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(
+                        Capsule()
+                            .fill(DesignTokens.Colors.surfaceElevated)
+                            .overlay(Capsule().stroke(DesignTokens.Colors.warmBrown.opacity(0.4), lineWidth: 0.8))
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: DesignTokens.Spacing.maxEditorialWidth)
+    }
+
+    private var compactFieldBG: some View {
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(DesignTokens.Colors.surfaceElevated)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.7)
+            )
+    }
+
     private func ribbonPill(icon: String, labelKey: String) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.system(size: 11))
-            Text(LocalizedStringKey(labelKey))
-                .font(DesignTokens.Typography.uiCaption)
+            Image(systemName: icon).font(.system(size: 11))
+            Text(LocalizedStringKey(labelKey)).font(DesignTokens.Typography.uiCaption)
         }
         .foregroundStyle(DesignTokens.Colors.secondaryText)
         .padding(.horizontal, 10)
@@ -389,10 +536,7 @@ struct TypewriterEditorView: View {
         .background(
             Capsule()
                 .fill(DesignTokens.Colors.surfaceElevated)
-                .overlay(
-                    Capsule()
-                        .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
-                )
+                .overlay(Capsule().stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8))
         )
     }
 
@@ -404,20 +548,16 @@ struct TypewriterEditorView: View {
 
             Group {
                 switch viewModel.autoSaveState {
-                case .saving:
-                    Text("editor.status.saving")
-                case .failed:
-                    Text("editor.status.error")
-                case .idle, .saved:
-                    Text("editor.status.saved")
+                case .saving: Text("editor.status.saving")
+                case .failed: Text("editor.status.error")
+                case .idle, .saved: Text("editor.status.saved")
                 }
             }
             .font(DesignTokens.Typography.monoCaption)
             .foregroundStyle(DesignTokens.Colors.secondaryText)
 
             if viewModel.realisticModeEnabled {
-                Text("•")
-                    .foregroundStyle(DesignTokens.Colors.mutedMetaText)
+                Text("•").foregroundStyle(DesignTokens.Colors.mutedMetaText)
                 Image(systemName: "lock.fill")
                     .font(.system(size: 9))
                     .foregroundStyle(DesignTokens.Colors.vintageBurgundy)
@@ -427,16 +567,13 @@ struct TypewriterEditorView: View {
 
     private var statusDotColor: Color {
         switch viewModel.autoSaveState {
-        case .saving:
-            return DesignTokens.Colors.warmBrown
-        case .failed:
-            return DesignTokens.Colors.destructiveRust
-        case .idle, .saved:
-            return DesignTokens.Colors.sageAccent
+        case .saving: return DesignTokens.Colors.warmBrown
+        case .failed: return DesignTokens.Colors.destructiveRust
+        case .idle, .saved: return DesignTokens.Colors.sageAccent
         }
     }
 
-    // MARK: - Paper Stage
+    // MARK: - Paper Stage (Unified Across Journal, Letter & Postcard Back)
 
     private var paperStage: some View {
         let lineHeight = FontSchemeResolver.lineHeightStep(for: viewModel.activeFont)
@@ -450,36 +587,60 @@ struct TypewriterEditorView: View {
             )
 
             VStack(spacing: 0) {
-                // Editorial header: title + date stamp
-                HStack(alignment: .firstTextBaseline) {
-                    TextField(
-                        String(localized: "editor.title.placeholder"),
-                        text: Binding(
-                            get: { viewModel.titleText },
-                            set: { viewModel.onTitleChanged($0) }
+                if viewModel.isPostcardDocument {
+                    // Compact postcard back stamp + recipient summary header
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("POST CARD · BACK")
+                                .font(DesignTokens.Typography.monoCaption)
+                                .tracking(1.3)
+                                .foregroundStyle(Color(hex: viewModel.activeInk.hexColor).opacity(0.55))
+                            if !viewModel.postcardRecipient.isEmpty {
+                                Text("To: \(viewModel.postcardRecipient)")
+                                    .font(DesignTokens.Typography.uiCaption)
+                                    .foregroundStyle(Color(hex: viewModel.activeInk.hexColor).opacity(0.8))
+                            }
+                        }
+                        Spacer()
+                        VintageStampView(
+                            stamp: ThemeCatalog.shared.stamp(id: viewModel.postcardStampID),
+                            width: 34
                         )
-                    )
-                    .font(DesignTokens.Typography.editorialSubhead)
-                    .foregroundStyle(Color(hex: viewModel.activeInk.hexColor))
-                    .tint(Color(hex: viewModel.activeInk.hexColor))
+                    }
+                    .padding(.horizontal, 26)
+                    .padding(.top, 14)
+                    .padding(.bottom, 8)
+                } else {
+                    // Editorial header: title + date stamp
+                    HStack(alignment: .firstTextBaseline) {
+                        TextField(
+                            String(localized: "editor.title.placeholder"),
+                            text: Binding(
+                                get: { viewModel.titleText },
+                                set: { viewModel.onTitleChanged($0) }
+                            )
+                        )
+                        .font(DesignTokens.Typography.editorialSubhead)
+                        .foregroundStyle(Color(hex: viewModel.activeInk.hexColor))
+                        .tint(Color(hex: viewModel.activeInk.hexColor))
 
-                    Spacer(minLength: 8)
+                        Spacer(minLength: 8)
 
-                    Text(formattedDocumentDate)
-                        .font(DesignTokens.Typography.monoCaption)
-                        .tracking(1.0)
-                        .foregroundStyle(Color(hex: viewModel.activeInk.hexColor).opacity(0.55))
+                        Text(formattedDocumentDate)
+                            .font(DesignTokens.Typography.monoCaption)
+                            .tracking(1.0)
+                            .foregroundStyle(Color(hex: viewModel.activeInk.hexColor).opacity(0.55))
+                    }
+                    .padding(.horizontal, 26)
+                    .padding(.top, 18)
+                    .padding(.bottom, 10)
                 }
-                .padding(.horizontal, 26)
-                .padding(.top, 18)
-                .padding(.bottom, 10)
 
                 Rectangle()
                     .fill(Color(hex: viewModel.activePaper.ruleColorHex).opacity(0.75))
                     .frame(height: 0.7)
                     .padding(.horizontal, 26)
 
-                // Optional writing prompt whisper banner
                 if let prompt = viewModel.activePrompt {
                     HStack(spacing: 6) {
                         Image(systemName: "quote.opening")
@@ -494,13 +655,11 @@ struct TypewriterEditorView: View {
                     .padding(.top, 10)
                 }
 
-                // Optional taped Polaroid photo strip
-                if !viewModel.attachments.isEmpty {
+                if viewModel.isJournalDocument && !viewModel.attachments.isEmpty {
                     attachedPhotoStrip
                         .padding(.top, 10)
                 }
 
-                // Authoritative UITextView + Deterministic Ink Overlay
                 ZStack(alignment: .topLeading) {
                     if viewModel.bodyText.isEmpty {
                         Text("editor.placeholder")
@@ -599,5 +758,128 @@ struct TypewriterEditorView: View {
         let formatter = DateFormatter()
         formatter.dateFormat = "MM/dd"
         return formatter.string(from: viewModel.documentDate)
+    }
+}
+
+/// Sheet for customizing Postcard Back stamp, dynamic date postmark, recipient, and address lines.
+private struct PostcardBackDetailsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let viewModel: TypewriterEditorViewModel
+    private let catalog = ThemeCatalog.shared
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                    Text("letters.envelope.tab.stamp")
+                        .font(DesignTokens.Typography.editorialSubhead)
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: DesignTokens.Spacing.sm) {
+                            ForEach(catalog.stamps) { stamp in
+                                let selected = stamp.id == viewModel.postcardStampID
+                                Button {
+                                    viewModel.setPostcardStamp(stamp.id)
+                                } label: {
+                                    VStack(spacing: 4) {
+                                        VintageStampView(stamp: stamp, width: 52)
+                                            .padding(4)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 6)
+                                                    .stroke(selected ? DesignTokens.Colors.warmBrown : Color.clear, lineWidth: 2)
+                                            )
+                                        Text(LocalizedStringKey(stamp.localizedNameKey))
+                                            .font(DesignTokens.Typography.monoCaption)
+                                            .foregroundStyle(selected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+
+                    Text("postcard.back.postmark")
+                        .font(DesignTokens.Typography.editorialSubhead)
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: DesignTokens.Spacing.sm) {
+                            ForEach(catalog.postmarks) { pm in
+                                let selected = pm.id == viewModel.postcardPostmarkID
+                                Button {
+                                    viewModel.setPostcardPostmark(pm.id)
+                                } label: {
+                                    VStack(spacing: 4) {
+                                        VintagePostmarkView(postmark: pm, date: viewModel.documentDate, location: viewModel.postcardLocation, width: 100, height: 48)
+                                            .padding(6)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 8)
+                                                    .fill(DesignTokens.Colors.surfaceElevated)
+                                                    .overlay(
+                                                        RoundedRectangle(cornerRadius: 8)
+                                                            .stroke(selected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider, lineWidth: selected ? 2 : 0.8)
+                                                    )
+                                            )
+                                        Text(LocalizedStringKey(pm.localizedNameKey))
+                                            .font(DesignTokens.Typography.monoCaption)
+                                            .foregroundStyle(selected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+
+                    Text("postcard.back.recipient_section")
+                        .font(DesignTokens.Typography.editorialSubhead)
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+
+                    TextField(
+                        String(localized: "letters.field.recipient"),
+                        text: Binding(
+                            get: { viewModel.postcardRecipient },
+                            set: { viewModel.setPostcardRecipient($0) }
+                        )
+                    )
+                    .font(DesignTokens.Typography.uiBody)
+                    .padding(12)
+                    .background(
+                        RoundedRectangle(cornerRadius: DesignTokens.Radii.card)
+                            .fill(DesignTokens.Colors.surfaceElevated)
+                            .overlay(RoundedRectangle(cornerRadius: DesignTokens.Radii.card).stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8))
+                    )
+
+                    TextField(
+                        String(localized: "postcard.back.address_placeholder"),
+                        text: Binding(
+                            get: { viewModel.postcardAddress },
+                            set: { viewModel.setPostcardAddress($0) }
+                        ),
+                        axis: .vertical
+                    )
+                    .lineLimit(3...4)
+                    .font(DesignTokens.Typography.uiBody)
+                    .padding(12)
+                    .background(
+                        RoundedRectangle(cornerRadius: DesignTokens.Radii.card)
+                            .fill(DesignTokens.Colors.surfaceElevated)
+                            .overlay(RoundedRectangle(cornerRadius: DesignTokens.Radii.card).stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8))
+                    )
+                }
+                .padding(DesignTokens.Spacing.md)
+            }
+            .background(DesignTokens.Colors.deskBackground)
+            .navigationTitle(Text("postcard.back.stamp_address"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(String(localized: "editor.action.done")) {
+                        dismiss()
+                    }
+                    .foregroundStyle(DesignTokens.Colors.warmBrown)
+                }
+            }
+        }
     }
 }

@@ -131,3 +131,138 @@ struct FontSchemeManifest: AssetDescriptorProtocol, Equatable {
     let defaultPointSize: Double
     let lineSpacing: Double
 }
+
+enum WaxSealEmblem: String, Codable, Sendable {
+    case rose
+    case crescentStar
+    case leaf
+}
+
+enum StampArtworkKind: String, Codable, Sendable {
+    case fern
+    case lighthouse
+    case crescent
+    case coffee
+    case camera
+    case bird
+}
+
+enum PostmarkStyle: String, Codable, Sendable {
+    case circleWaves
+    case airmailRect
+    case botanicalRing
+}
+
+enum PostcardLayoutStyle: String, Codable, Sendable {
+    case classicBorder
+    case polaroidCaption
+    case botanicalDoubleFrame
+    case minimalGallery
+    case vintageFilm
+}
+
+struct EnvelopeThemeManifest: AssetDescriptorProtocol, Equatable {
+    let id: String
+    let type: AssetType
+    let localizedNameKey: String
+    let version: String
+    let author: String
+    let license: String
+    let isFree: Bool
+    let isPro: Bool
+    let minSchemaVersion: Int
+
+    let bodyHex: String
+    let flapHex: String
+    let liningHex: String
+    let strokeHex: String
+    let textHex: String
+}
+
+struct WaxSealManifest: AssetDescriptorProtocol, Equatable {
+    let id: String
+    let type: AssetType
+    let localizedNameKey: String
+    let version: String
+    let author: String
+    let license: String
+    let isFree: Bool
+    let isPro: Bool
+    let minSchemaVersion: Int
+
+    let waxPrimaryHex: String
+    let waxHighlightHex: String
+    let waxShadowHex: String
+    let emblem: WaxSealEmblem
+}
+
+struct StampManifest: AssetDescriptorProtocol, Equatable {
+    let id: String
+    let type: AssetType
+    let localizedNameKey: String
+    let version: String
+    let author: String
+    let license: String
+    let isFree: Bool
+    let isPro: Bool
+    let minSchemaVersion: Int
+
+    let backgroundHex: String
+    let accentHex: String
+    let denomination: String
+    let artwork: StampArtworkKind
+}
+
+struct PostmarkManifest: AssetDescriptorProtocol, Equatable {
+    let id: String
+    let type: AssetType
+    let localizedNameKey: String
+    let version: String
+    let author: String
+    let license: String
+    let isFree: Bool
+    let isPro: Bool
+    let minSchemaVersion: Int
+
+    let style: PostmarkStyle
+    let inkHex: String
+}
+
+struct LetterTemplateManifest: AssetDescriptorProtocol, Equatable {
+    let id: String
+    let type: AssetType
+    let localizedNameKey: String
+    let subtitleKey: String
+    let version: String
+    let author: String
+    let license: String
+    let isFree: Bool
+    let isPro: Bool
+    let minSchemaVersion: Int
+
+    let defaultPaperID: String
+    let defaultInkID: String
+    let defaultEnvelopeID: String
+    let defaultWaxSealID: String
+    let defaultStampID: String
+    let defaultSalutationKey: String
+    let defaultSignatureKey: String
+}
+
+struct PostcardTemplateManifest: AssetDescriptorProtocol, Equatable {
+    let id: String
+    let type: AssetType
+    let localizedNameKey: String
+    let version: String
+    let author: String
+    let license: String
+    let isFree: Bool
+    let isPro: Bool
+    let minSchemaVersion: Int
+
+    let layoutStyle: PostcardLayoutStyle
+    let cardBackgroundHex: String
+    let captionColorHex: String
+    let accentBorderHex: String
+    let defaultFilterID: String
+}

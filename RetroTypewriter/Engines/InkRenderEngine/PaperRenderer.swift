@@ -51,7 +51,23 @@ enum PaperRenderer {
                 ruleColor: UIColor(hex: paper.ruleColorHex),
                 scale: scale
             )
-        case .none, .cottonFrame, .airmail:
+        case .cottonFrame:
+            drawCottonLetterFrame(
+                in: context,
+                rect: rect,
+                frameColor: UIColor(hex: paper.ruleColorHex),
+                accentColor: UIColor(hex: paper.marginLineColorHex),
+                scale: scale
+            )
+        case .airmail:
+            drawAirmailBorder(
+                in: context,
+                rect: rect,
+                blueColor: UIColor(hex: paper.ruleColorHex),
+                redColor: UIColor(hex: paper.marginLineColorHex),
+                scale: scale
+            )
+        case .none:
             break
         }
 
@@ -125,6 +141,81 @@ enum PaperRenderer {
             y += step
         }
         context.strokePath()
+        context.restoreGState()
+    }
+
+    private static func drawCottonLetterFrame(
+        in context: CGContext,
+        rect: CGRect,
+        frameColor: UIColor,
+        accentColor: UIColor,
+        scale: CGFloat
+    ) {
+        let outerInset = 10 * scale
+        let innerInset = 13.5 * scale
+        guard rect.width > innerInset * 2.5, rect.height > innerInset * 2.5 else { return }
+
+        context.saveGState()
+        context.setStrokeColor(frameColor.withAlphaComponent(0.75).cgColor)
+        context.setLineWidth(0.9 * scale)
+        context.stroke(rect.insetBy(dx: outerInset, dy: outerInset))
+
+        context.setStrokeColor(frameColor.withAlphaComponent(0.45).cgColor)
+        context.setLineWidth(0.5 * scale)
+        context.stroke(rect.insetBy(dx: innerInset, dy: innerInset))
+
+        // Tiny editorial diamond crest centered along top rule
+        let cx = rect.midX
+        let cy = rect.minY + outerInset
+        let d = 3.2 * scale
+        context.setFillColor(accentColor.withAlphaComponent(0.7).cgColor)
+        context.move(to: CGPoint(x: cx, y: cy - d))
+        context.addLine(to: CGPoint(x: cx + d, y: cy))
+        context.addLine(to: CGPoint(x: cx, y: cy + d))
+        context.addLine(to: CGPoint(x: cx - d, y: cy))
+        context.closePath()
+        context.fillPath()
+        context.restoreGState()
+    }
+
+    private static func drawAirmailBorder(
+        in context: CGContext,
+        rect: CGRect,
+        blueColor: UIColor,
+        redColor: UIColor,
+        scale: CGFloat
+    ) {
+        let bandWidth = 5.5 * scale
+        guard rect.width > bandWidth * 4, rect.height > bandWidth * 4 else { return }
+
+        context.saveGState()
+        // Clip strictly to the outer border band
+        let outerPath = CGMutablePath()
+        outerPath.addRect(rect)
+        outerPath.addRect(rect.insetBy(dx: bandWidth, dy: bandWidth))
+        context.addPath(outerPath)
+        context.clip(using: .evenOdd)
+
+        let stripeWidth = 10.0 * scale
+        let stride = stripeWidth * 2.4
+        let diagonalSpan = rect.width + rect.height
+        var index = 0
+        var offset: CGFloat = -rect.height
+        while offset < diagonalSpan {
+            let color = index.isMultiple(of: 2)
+                ? redColor.withAlphaComponent(0.62)
+                : blueColor.withAlphaComponent(0.62)
+            context.setFillColor(color.cgColor)
+            context.beginPath()
+            context.move(to: CGPoint(x: rect.minX + offset, y: rect.minY))
+            context.addLine(to: CGPoint(x: rect.minX + offset + stripeWidth, y: rect.minY))
+            context.addLine(to: CGPoint(x: rect.minX + offset + stripeWidth + rect.height, y: rect.maxY))
+            context.addLine(to: CGPoint(x: rect.minX + offset + rect.height, y: rect.maxY))
+            context.closePath()
+            context.fillPath()
+            offset += stride
+            index += 1
+        }
         context.restoreGState()
     }
 

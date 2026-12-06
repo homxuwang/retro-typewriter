@@ -10,7 +10,10 @@ struct HomeDeskView: View {
     let router: AppRouter
 
     @State private var showingMoodPicker = false
+    @State private var showingLetterTemplatePicker = false
     @State private var selectedJournalForDetail: Document?
+    @State private var selectedLetterForPreview: Document?
+    @State private var selectedPostcardForPreview: Document?
 
     var body: some View {
         NavigationStack {
@@ -40,6 +43,27 @@ struct HomeDeskView: View {
                     environment: environment,
                     router: router
                 )
+            }
+            .navigationDestination(item: $selectedLetterForPreview) { document in
+                LetterPreviewView(
+                    document: document,
+                    environment: environment,
+                    router: router
+                )
+            }
+            .navigationDestination(item: $selectedPostcardForPreview) { document in
+                PostcardPreviewView(
+                    document: document,
+                    environment: environment,
+                    router: router
+                )
+            }
+            .sheet(isPresented: $showingLetterTemplatePicker) {
+                LetterTemplatePickerView { template in
+                    if let doc = viewModel.createLetter(from: template) {
+                        router.presentEditor(for: doc)
+                    }
+                }
             }
             .sheet(isPresented: $showingMoodPicker) {
                 MoodPickerSheet(selectedMood: viewModel.todayMood) { mood in
@@ -277,9 +301,7 @@ struct HomeDeskView: View {
                 icon: "envelope.open",
                 accent: DesignTokens.Colors.dustyRose
             ) {
-                if let doc = viewModel.createDocumentForEditing(type: .letter) {
-                    router.presentEditor(for: doc)
-                }
+                showingLetterTemplatePicker = true
             }
 
             stationeryCard(
@@ -444,10 +466,13 @@ struct HomeDeskView: View {
                     HStack(spacing: DesignTokens.Spacing.sm) {
                         ForEach(viewModel.recentDocuments, id: \.id) { doc in
                             Button {
-                                if doc.documentType == .journal {
+                                switch doc.documentType {
+                                case .journal:
                                     selectedJournalForDetail = doc
-                                } else {
-                                    router.presentEditor(for: doc)
+                                case .letter:
+                                    selectedLetterForPreview = doc
+                                case .postcard:
+                                    selectedPostcardForPreview = doc
                                 }
                             } label: {
                                 recentDocumentCard(doc)

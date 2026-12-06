@@ -15,12 +15,29 @@ final class TypewriterEditorViewModel {
     var isFavorite: Bool
     private(set) var savedDocuments: [Document] = []
 
-    // Journal Metadata State (populated when documentType == .journal)
+    // Journal Metadata State
     var mood: MoodType?
     var weather: WeatherType?
     var tags: [String]
     var promptID: String?
     private(set) var attachments: [DocumentAttachment]
+
+    // Letter Metadata State
+    var letterRecipient: String = ""
+    var letterSender: String = ""
+    var letterSignature: String = ""
+    var letterTemplateID: String = "tpl_blank"
+
+    // Postcard Metadata State
+    var editingPostcardFront: Bool = true
+    var postcardLayoutID: String = "pc_classic"
+    var postcardLocation: String = ""
+    var postcardRecipient: String = ""
+    var postcardAddress: String = ""
+    var postcardFilterID: String = "warm_film"
+    var postcardStampID: String = "stamp_botanical_fern"
+    var postcardPostmarkID: String = "postmark_circle_waves"
+    private(set) var postcardFrontImage: UIImage?
 
     // Active Theme & Feel Configuration
     private(set) var activeTypewriter: TypewriterThemeManifest
@@ -34,7 +51,7 @@ final class TypewriterEditorViewModel {
     var soundVolume: Double
     var hapticsEnabled: Bool
 
-    // Export State
+    // Export State (kept compatible with Phase 1 tests & sheets)
     var exportedOutput: RenderedPNGOutput?
     var exportedPDFOutput: RenderedPDFOutput?
     var exportErrorMessage: String?
@@ -90,6 +107,10 @@ final class TypewriterEditorViewModel {
 
         if initialDoc.documentType == .journal && initialDoc.journalMetadata == nil {
             initialDoc.journalMetadata = JournalMetadata(documentID: initialDoc.id, document: initialDoc)
+        } else if initialDoc.documentType == .letter && initialDoc.letterMetadata == nil {
+            initialDoc.letterMetadata = LetterMetadata(documentID: initialDoc.id, document: initialDoc)
+        } else if initialDoc.documentType == .postcard && initialDoc.postcardMetadata == nil {
+            initialDoc.postcardMetadata = PostcardMetadata(documentID: initialDoc.id, document: initialDoc)
         }
 
         self.currentDocument = initialDoc
@@ -116,6 +137,7 @@ final class TypewriterEditorViewModel {
         self.hapticsEnabled = loadedSettings.hapticsEnabled
 
         engine.applySettings(loadedSettings)
+        syncCorrespondenceFields(from: initialDoc)
 
         self.autoSaveCoordinator = AutoSaveCoordinator(debounceMilliseconds: 800) { [weak self] in
             try self?.persistCurrentDocument()
@@ -123,21 +145,12 @@ final class TypewriterEditorViewModel {
         reloadSavedDocuments()
     }
 
-    var autoSaveState: AutoSaveState {
-        autoSaveCoordinator.state
-    }
-
-    var availablePapers: [PaperThemeManifest] {
-        engine.themeCatalog.papers
-    }
-
-    var availableInks: [InkThemeManifest] {
-        engine.themeCatalog.inks
-    }
-
-    var isJournalDocument: Bool {
-        currentDocument.documentType == .journal
-    }
+    var autoSaveState: AutoSaveState { autoSaveCoordinator.state }
+    var availablePapers: [PaperThemeManifest] { engine.themeCatalog.papers }
+    var availableInks: [InkThemeManifest] { engine.themeCatalog.inks }
+    var isJournalDocument: Bool { currentDocument.documentType == .journal }
+    var isLetterDocument: Bool { currentDocument.documentType == .letter }
+    var isPostcardDocument: Bool { currentDocument.documentType == .postcard }
 
     var activePrompt: WritingPrompt? {
         guard let promptID else { return nil }
@@ -148,7 +161,7 @@ final class TypewriterEditorViewModel {
         bodyText.trimmingCharacters(in: .whitespacesAndNewlines).count
     }
 
-    // MARK: - Editing & Events
+    // MARK: - Core Editing & Events
 
     func onTitleChanged(_ newTitle: String) {
         titleText = newTitle
@@ -259,6 +272,140 @@ final class TypewriterEditorViewModel {
         fileStorage.loadThumbnail(relativePath: attachment.localFilePath)
     }
 
+    // MARK: - Letter Metadata (Zero Body Loss on Theme/Template Changes)
+
+    func setLetterRecipient(_ value: String) {
+        letterRecipient = value
+        ensureLetterMetadata().recipient = value
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.scheduleSave()
+    }
+
+    func setLetterSender(_ value: String) {
+        letterSender = value
+        ensureLetterMetadata().sender = value
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.scheduleSave()
+    }
+
+    func setLetterSignature(_ value: String) {
+        letterSignature = value
+        ensureLetterMetadata().signature = value
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.scheduleSave()
+    }
+
+    func applyLetterTemplate(_ template: LetterTemplateManifest) {
+        // Content & layout are strictly separated: bodyText, recipient, sender, signature are never cleared.
+        letterTemplateID = template.id
+        let meta = ensureLetterMetadata()
+        meta.templateID = template.id
+        meta.envelopeID = template.defaultEnvelopeID
+        meta.waxSealID = template.defaultWaxSealID
+        meta.stampID = template.defaultStampID
+
+        let catalog = engine.themeCatalog
+        activePaper = catalog.paper(id: template.defaultPaperID)
+        activeInk = catalog.ink(id: template.defaultInkID)
+        currentDocument.paperID = activePaper.id
+        currentDocument.inkID = activeInk.id
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    // MARK: - Postcard Front & Back Metadata
+
+    func setPostcardLayout(_ template: PostcardTemplateManifest) {
+        postcardLayoutID = template.id
+        ensurePostcardMetadata().layoutID = template.id
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func setPostcardFilter(_ filterID: String) {
+        postcardFilterID = filterID
+        ensurePostcardMetadata().filterID = filterID
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func setPostcardLocation(_ value: String) {
+        postcardLocation = value
+        ensurePostcardMetadata().locationText = value
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.scheduleSave()
+    }
+
+    func setPostcardRecipient(_ value: String) {
+        postcardRecipient = value
+        ensurePostcardMetadata().recipient = value
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.scheduleSave()
+    }
+
+    func setPostcardAddress(_ value: String) {
+        postcardAddress = value
+        ensurePostcardMetadata().addressText = value
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.scheduleSave()
+    }
+
+    func setPostcardStamp(_ stampID: String) {
+        postcardStampID = stampID
+        ensurePostcardMetadata().stampID = stampID
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func setPostcardPostmark(_ postmarkID: String) {
+        postcardPostmarkID = postmarkID
+        ensurePostcardMetadata().postmarkID = postmarkID
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func setPostcardFrontPhoto(imageData: Data) {
+        do {
+            // Replace previous front photo attachment cleanly to prevent orphaned clutter.
+            let oldFrontID = ensurePostcardMetadata().frontImageID
+            let added = try repository.addPhotoAttachment(imageData: imageData, to: currentDocument)
+            ensurePostcardMetadata().frontImageID = added.id
+            attachments.append(added)
+
+            if let oldFrontID, let oldAttachment = attachments.first(where: { $0.id == oldFrontID }) {
+                try? repository.removeAttachment(oldAttachment, from: currentDocument)
+                attachments.removeAll(where: { $0.id == oldFrontID })
+            }
+
+            postcardFrontImage = fileStorage.loadImage(relativePath: added.localFilePath)
+            engine.hapticEngine.play(.completion)
+            autoSaveCoordinator.saveImmediately()
+        } catch {
+            exportErrorMessage = error.localizedDescription
+        }
+    }
+
+    func buildPostcardSnapshot() -> PostcardExportSnapshot {
+        let catalog = engine.themeCatalog
+        return PostcardExportSnapshot(
+            title: titleText,
+            bodyText: bodyText,
+            documentDate: documentDate,
+            renderSeed: currentDocument.unsignedRenderSeed,
+            locationText: postcardLocation,
+            recipient: postcardRecipient,
+            addressText: postcardAddress,
+            frontImage: postcardFrontImage,
+            filterID: postcardFilterID,
+            template: catalog.postcardTemplate(id: postcardLayoutID),
+            paper: activePaper,
+            ink: activeInk,
+            fontScheme: activeFont,
+            stamp: catalog.stamp(id: postcardStampID),
+            postmark: catalog.postmark(id: postcardPostmarkID)
+        )
+    }
+
     // MARK: - Theme & Settings Changes (Zero Text Loss)
 
     func selectPaper(_ paper: PaperThemeManifest) {
@@ -354,7 +501,7 @@ final class TypewriterEditorViewModel {
         savedDocuments = (try? repository.fetchAllDocuments()) ?? []
     }
 
-    // MARK: - Offscreen PNG & PDF Export
+    // MARK: - Legacy Phase 1 Export Helper (retained for compatibility)
 
     func prepareExports() {
         autoSaveCoordinator.saveImmediately()
@@ -396,10 +543,6 @@ final class TypewriterEditorViewModel {
         }
     }
 
-    func preparePNGExport() {
-        prepareExports()
-    }
-
     func saveExportedPNGToPhotos() {
         guard let pngData = exportedOutput?.pngData else { return }
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
@@ -429,12 +572,61 @@ final class TypewriterEditorViewModel {
     // MARK: - Private Helpers
 
     private func ensureJournalMetadata() -> JournalMetadata {
-        if let existing = currentDocument.journalMetadata {
-            return existing
-        }
+        if let existing = currentDocument.journalMetadata { return existing }
         let created = JournalMetadata(documentID: currentDocument.id, document: currentDocument)
         currentDocument.journalMetadata = created
         return created
+    }
+
+    private func ensureLetterMetadata() -> LetterMetadata {
+        if let existing = currentDocument.letterMetadata { return existing }
+        let created = LetterMetadata(documentID: currentDocument.id, document: currentDocument)
+        currentDocument.letterMetadata = created
+        return created
+    }
+
+    private func ensurePostcardMetadata() -> PostcardMetadata {
+        if let existing = currentDocument.postcardMetadata { return existing }
+        let created = PostcardMetadata(documentID: currentDocument.id, document: currentDocument)
+        currentDocument.postcardMetadata = created
+        return created
+    }
+
+    private func syncCorrespondenceFields(from document: Document) {
+        if let lm = document.letterMetadata {
+            letterRecipient = lm.recipient
+            letterSender = lm.sender
+            letterSignature = lm.signature
+            letterTemplateID = lm.templateID
+        } else {
+            letterRecipient = ""
+            letterSender = ""
+            letterSignature = ""
+            letterTemplateID = "tpl_blank"
+        }
+
+        if let pm = document.postcardMetadata {
+            postcardLayoutID = pm.layoutID
+            postcardLocation = pm.locationText
+            postcardRecipient = pm.recipient
+            postcardAddress = pm.addressText
+            postcardFilterID = pm.filterID
+            postcardStampID = pm.stampID
+            postcardPostmarkID = pm.postmarkID
+            if let fid = pm.frontImageID,
+               let att = (document.attachments ?? []).first(where: { $0.id == fid }) {
+                postcardFrontImage = fileStorage.loadImage(relativePath: att.localFilePath)
+            } else if let first = (document.attachments ?? []).first {
+                postcardFrontImage = fileStorage.loadImage(relativePath: first.localFilePath)
+            } else {
+                postcardFrontImage = nil
+            }
+            // Start on Front if no photo chosen yet; otherwise start ready to write on Back if front exists.
+            editingPostcardFront = (postcardFrontImage == nil)
+        } else {
+            postcardFrontImage = nil
+            editingPostcardFront = false
+        }
     }
 
     private func loadDocument(_ document: Document, playLoadAnimation: Bool, reduceMotion: Bool) {
@@ -455,6 +647,8 @@ final class TypewriterEditorViewModel {
         activeInk = catalog.ink(id: document.inkID)
         activeFont = catalog.fontScheme(id: document.fontID)
 
+        syncCorrespondenceFields(from: document)
+
         if playLoadAnimation {
             engine.triggerPaperLoad(reduceMotion: reduceMotion)
         }
@@ -469,13 +663,31 @@ final class TypewriterEditorViewModel {
         currentDocument.inkID = activeInk.id
         currentDocument.typewriterID = activeTypewriter.id
         currentDocument.fontID = activeFont.id
-        if currentDocument.documentType == .journal {
+
+        switch currentDocument.documentType {
+        case .journal:
             let meta = ensureJournalMetadata()
             meta.mood = mood
             meta.weather = weather
             meta.tags = tags
             meta.promptID = promptID
+        case .letter:
+            let meta = ensureLetterMetadata()
+            meta.recipient = letterRecipient
+            meta.sender = letterSender
+            meta.signature = letterSignature
+            meta.templateID = letterTemplateID
+        case .postcard:
+            let meta = ensurePostcardMetadata()
+            meta.layoutID = postcardLayoutID
+            meta.locationText = postcardLocation
+            meta.recipient = postcardRecipient
+            meta.addressText = postcardAddress
+            meta.filterID = postcardFilterID
+            meta.stampID = postcardStampID
+            meta.postmarkID = postcardPostmarkID
         }
+
         currentDocument.updatedAt = Date()
         try repository.save()
     }

@@ -1,7 +1,7 @@
 import Foundation
 
-/// Central configuration-driven catalog for typewriters, papers, inks, and font schemes.
-/// Loads bundled JSON manifests with deterministic built-in defaults for resilience.
+/// Central configuration-driven catalog for typewriters, papers, inks, fonts,
+/// envelopes, wax seals, stamps, postmarks, letter templates, and postcard templates.
 final class ThemeCatalog: Sendable {
     static let shared = ThemeCatalog(bundle: .main)
 
@@ -9,27 +9,73 @@ final class ThemeCatalog: Sendable {
     let papers: [PaperThemeManifest]
     let inks: [InkThemeManifest]
     let fonts: [FontSchemeManifest]
+    let envelopes: [EnvelopeThemeManifest]
+    let waxSeals: [WaxSealManifest]
+    let stamps: [StampManifest]
+    let postmarks: [PostmarkManifest]
+    let letterTemplates: [LetterTemplateManifest]
+    let postcardTemplates: [PostcardTemplateManifest]
 
     init(bundle: Bundle = .main) {
         self.typewriters = Self.loadManifest(
             named: "typewriters",
+            subdirectories: ["Themes"],
             in: bundle,
             fallback: [Self.fallbackClassicBlackTypewriter]
         )
         self.papers = Self.loadManifest(
             named: "papers",
+            subdirectories: ["Themes"],
             in: bundle,
             fallback: [Self.fallbackIvoryPaper, Self.fallbackCreamLinedPaper]
         )
         self.inks = Self.loadManifest(
             named: "inks",
+            subdirectories: ["Themes"],
             in: bundle,
             fallback: [Self.fallbackClassicBlackInk, Self.fallbackFadedBlackInk]
         )
         self.fonts = Self.loadManifest(
             named: "fonts",
+            subdirectories: ["Themes"],
             in: bundle,
             fallback: [Self.fallbackClassicFont]
+        )
+        self.envelopes = Self.loadManifest(
+            named: "envelopes",
+            subdirectories: ["Themes"],
+            in: bundle,
+            fallback: [Self.fallbackKraftEnvelope]
+        )
+        self.waxSeals = Self.loadManifest(
+            named: "wax_seals",
+            subdirectories: ["Themes"],
+            in: bundle,
+            fallback: [Self.fallbackBurgundySeal]
+        )
+        self.stamps = Self.loadManifest(
+            named: "stamps",
+            subdirectories: ["Themes"],
+            in: bundle,
+            fallback: [Self.fallbackFernStamp]
+        )
+        self.postmarks = Self.loadManifest(
+            named: "postmarks",
+            subdirectories: ["Themes"],
+            in: bundle,
+            fallback: [Self.fallbackCirclePostmark]
+        )
+        self.letterTemplates = Self.loadManifest(
+            named: "letter_templates",
+            subdirectories: ["Templates"],
+            in: bundle,
+            fallback: [Self.fallbackBlankLetterTemplate]
+        )
+        self.postcardTemplates = Self.loadManifest(
+            named: "postcard_templates",
+            subdirectories: ["Templates"],
+            in: bundle,
+            fallback: [Self.fallbackClassicPostcardTemplate]
         )
     }
 
@@ -49,15 +95,40 @@ final class ThemeCatalog: Sendable {
         fonts.first(where: { $0.id == id }) ?? fonts[0]
     }
 
+    func envelope(id: String) -> EnvelopeThemeManifest {
+        envelopes.first(where: { $0.id == id }) ?? envelopes[0]
+    }
+
+    func waxSeal(id: String) -> WaxSealManifest {
+        waxSeals.first(where: { $0.id == id }) ?? waxSeals[0]
+    }
+
+    func stamp(id: String) -> StampManifest {
+        stamps.first(where: { $0.id == id }) ?? stamps[0]
+    }
+
+    func postmark(id: String) -> PostmarkManifest {
+        postmarks.first(where: { $0.id == id }) ?? postmarks[0]
+    }
+
+    func letterTemplate(id: String) -> LetterTemplateManifest {
+        letterTemplates.first(where: { $0.id == id }) ?? letterTemplates[0]
+    }
+
+    func postcardTemplate(id: String) -> PostcardTemplateManifest {
+        postcardTemplates.first(where: { $0.id == id }) ?? postcardTemplates[0]
+    }
+
     private static func loadManifest<T: Decodable>(
         named name: String,
+        subdirectories: [String],
         in bundle: Bundle,
         fallback: [T]
     ) -> [T] {
-        let candidateURLs: [URL?] = [
-            bundle.url(forResource: name, withExtension: "json", subdirectory: "Themes"),
-            bundle.url(forResource: name, withExtension: "json")
-        ]
+        var candidateURLs: [URL?] = subdirectories.map {
+            bundle.url(forResource: name, withExtension: "json", subdirectory: $0)
+        }
+        candidateURLs.append(bundle.url(forResource: name, withExtension: "json"))
 
         for case let url? in candidateURLs {
             if let data = try? Data(contentsOf: url),
@@ -188,5 +259,105 @@ final class ThemeCatalog: Sendable {
         cjkFallbackPostScriptNames: ["STSongti-SC-Regular", "SongtiSC-Regular", "PingFangSC-Regular"],
         defaultPointSize: 17.0,
         lineSpacing: 10.0
+    )
+
+    private static let fallbackKraftEnvelope = EnvelopeThemeManifest(
+        id: "env_kraft_classic",
+        type: .envelope,
+        localizedNameKey: "theme.envelope.kraft",
+        version: "1.0.0",
+        author: "Retro Typewriter Studio",
+        license: "Original",
+        isFree: true,
+        isPro: false,
+        minSchemaVersion: 1,
+        bodyHex: "#D6C09F",
+        flapHex: "#DFCCB0",
+        liningHex: "#EFE4D0",
+        strokeHex: "#B39B79",
+        textHex: "#46392C"
+    )
+
+    private static let fallbackBurgundySeal = WaxSealManifest(
+        id: "seal_burgundy_rose",
+        type: .waxSeal,
+        localizedNameKey: "theme.wax_seal.burgundy_rose",
+        version: "1.0.0",
+        author: "Retro Typewriter Studio",
+        license: "Original",
+        isFree: true,
+        isPro: false,
+        minSchemaVersion: 1,
+        waxPrimaryHex: "#894D53",
+        waxHighlightHex: "#A8666D",
+        waxShadowHex: "#623237",
+        emblem: .rose
+    )
+
+    private static let fallbackFernStamp = StampManifest(
+        id: "stamp_botanical_fern",
+        type: .stamp,
+        localizedNameKey: "theme.stamp.fern",
+        version: "1.0.0",
+        author: "Retro Typewriter Studio",
+        license: "Original",
+        isFree: true,
+        isPro: false,
+        minSchemaVersion: 1,
+        backgroundHex: "#EEF1E8",
+        accentHex: "#6E826B",
+        denomination: "12¢",
+        artwork: .fern
+    )
+
+    private static let fallbackCirclePostmark = PostmarkManifest(
+        id: "postmark_circle_waves",
+        type: .postmark,
+        localizedNameKey: "theme.postmark.circle_waves",
+        version: "1.0.0",
+        author: "Retro Typewriter Studio",
+        license: "Original",
+        isFree: true,
+        isPro: false,
+        minSchemaVersion: 1,
+        style: .circleWaves,
+        inkHex: "#4B443E"
+    )
+
+    private static let fallbackBlankLetterTemplate = LetterTemplateManifest(
+        id: "tpl_blank",
+        type: .letterTemplate,
+        localizedNameKey: "template.letter.blank",
+        subtitleKey: "template.letter.blank.sub",
+        version: "1.0.0",
+        author: "Retro Typewriter Studio",
+        license: "Original",
+        isFree: true,
+        isPro: false,
+        minSchemaVersion: 1,
+        defaultPaperID: "paper_ivory_plain",
+        defaultInkID: "ink_classic_black",
+        defaultEnvelopeID: "env_ivory_cotton",
+        defaultWaxSealID: "seal_burgundy_rose",
+        defaultStampID: "stamp_vintage_camera",
+        defaultSalutationKey: "",
+        defaultSignatureKey: ""
+    )
+
+    private static let fallbackClassicPostcardTemplate = PostcardTemplateManifest(
+        id: "pc_classic",
+        type: .postcardTemplate,
+        localizedNameKey: "template.postcard.classic",
+        version: "1.0.0",
+        author: "Retro Typewriter Studio",
+        license: "Original",
+        isFree: true,
+        isPro: false,
+        minSchemaVersion: 1,
+        layoutStyle: .classicBorder,
+        cardBackgroundHex: "#FFF9EE",
+        captionColorHex: "#302D29",
+        accentBorderHex: "#DFD4C1",
+        defaultFilterID: "warm_film"
     )
 }

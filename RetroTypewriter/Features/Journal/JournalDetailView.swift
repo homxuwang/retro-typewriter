@@ -120,7 +120,6 @@ struct JournalDetailView: View {
 
     @State private var showingDeleteConfirm = false
     @State private var showingExportSheet = false
-    @State private var exportViewModel: TypewriterEditorViewModel?
     @State private var isFavorite: Bool = false
     @State private var refreshToken: Int = 0
 
@@ -253,11 +252,9 @@ struct JournalDetailView: View {
             refreshToken &+= 1
         }
         .sheet(isPresented: $showingExportSheet) {
-            if let exportViewModel {
-                ExportPreviewSheet(viewModel: exportViewModel)
-                    .presentationDetents([.large])
-                    .presentationDragIndicator(.visible)
-            }
+            CorrespondenceExportSheet(document: document, environment: environment)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
         }
         .alert(String(localized: "drafts.delete.confirm.title"), isPresented: $showingDeleteConfirm) {
             Button(String(localized: "editor.action.cancel"), role: .cancel) {}
@@ -304,9 +301,6 @@ struct JournalDetailView: View {
             Spacer()
 
             detailBarButton(icon: "square.and.arrow.up", labelKey: "editor.action.export") {
-                let vm = environment.makeEditorViewModel(for: document)
-                vm.prepareExports()
-                exportViewModel = vm
                 showingExportSheet = true
             }
 

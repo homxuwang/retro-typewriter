@@ -1,0 +1,47 @@
+[
+  {
+    "id": "seal_burgundy_rose",
+    "type": "waxSeal",
+    "localizedNameKey": "theme.wax_seal.burgundy_rose",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "waxPrimaryHex": "#894D53",
+    "waxHighlightHex": "#A8666D",
+    "waxShadowHex": "#623237",
+    "emblem": "rose"
+  },
+  {
+    "id": "seal_antique_gold_star",
+    "type": "waxSeal",
+    "localizedNameKey": "theme.wax_seal.gold_star",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "waxPrimaryHex": "#B69155",
+    "waxHighlightHex": "#CFAF75",
+    "waxShadowHex": "#876938",
+    "emblem": "crescentStar"
+  },
+  {
+    "id": "seal_forest_leaf",
+    "type": "waxSeal",
+    "localizedNameKey": "theme.wax_seal.forest_leaf",
+    "version": "1.0.0",
+    "author": "Retro Typewriter Studio",
+    "license": "Original",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "waxPrimaryHex": "#556B57",
+    "waxHighlightHex": "#718B73",
+    "waxShadowHex": "#3A4B3C",
+    "emblem": "leaf"
+  }
+]

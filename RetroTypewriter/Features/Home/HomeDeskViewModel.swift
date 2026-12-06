@@ -112,4 +112,32 @@ final class HomeDeskViewModel {
             promptID: promptID
         )
     }
+
+    func createLetter(from template: LetterTemplateManifest) -> Document? {
+        guard let settings = try? repository.fetchOrCreateSettings(),
+              let doc = try? repository.createDocument(
+                type: .letter,
+                paperID: template.defaultPaperID,
+                inkID: template.defaultInkID,
+                typewriterID: settings.selectedTypewriterID,
+                fontID: settings.defaultFontID
+              ) else {
+            return nil
+        }
+        if doc.letterMetadata == nil {
+            doc.letterMetadata = LetterMetadata(documentID: doc.id, document: doc)
+        }
+        doc.letterMetadata?.templateID = template.id
+        doc.letterMetadata?.envelopeID = template.defaultEnvelopeID
+        doc.letterMetadata?.waxSealID = template.defaultWaxSealID
+        doc.letterMetadata?.stampID = template.defaultStampID
+        if !template.defaultSalutationKey.isEmpty {
+            doc.letterMetadata?.recipient = String(localized: String.LocalizationValue(template.defaultSalutationKey))
+        }
+        if !template.defaultSignatureKey.isEmpty {
+            doc.letterMetadata?.signature = String(localized: String.LocalizationValue(template.defaultSignatureKey))
+        }
+        try? repository.save()
+        return doc
+    }
 }

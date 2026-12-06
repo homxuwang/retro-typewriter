@@ -18,7 +18,8 @@ enum MechanicalSoundSynthesizer {
             .carriageReturn: [synthesizeCarriageReturn(format: format)],
             .marginBell: [synthesizeMarginBell(format: format)],
             .platenRoll: [synthesizePlatenRoll(format: format)],
-            .paperEject: [synthesizePaperEject(format: format)]
+            .paperEject: [synthesizePaperEject(format: format)],
+            .waxSealStamp: [synthesizeWaxSealStamp(format: format)]
         ]
     }
 
@@ -149,6 +150,18 @@ enum MechanicalSoundSynthesizer {
             let env = pow(sin(min(1.0, t / 0.26) * .pi), 0.7)
             let rustle = noise * (0.28 + 0.12 * sin(2.0 * .pi * 14.0 * t)) * env
             return Float(rustle * 0.70)
+        }
+    }
+
+    /// Warm, weighty brass stamp pressing softly into melted wax.
+    private static func synthesizeWaxSealStamp(format: AVAudioFormat) -> AVAudioPCMBuffer {
+        var rng = SplitMix64(seed: 78_901)
+        return makeBuffer(format: format, duration: 0.18) { _, t in
+            let noise = rng.nextSignedUnitDouble()
+            let thump = sin(2.0 * .pi * (112.0 - t * 140.0) * t) * exp(-t * 34.0) * 0.65
+            let brassTouch = sin(2.0 * .pi * 780.0 * t) * exp(-t * 95.0) * 0.14
+            let waxPress = noise * exp(-t * 48.0) * 0.20
+            return Float((thump + brassTouch + waxPress) * 0.75)
         }
     }
 }
