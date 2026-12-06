@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+### Phase 2 — 日记模块与书桌首页 (2026-12-05)
+#### Added
+- 实现自适应四入口主架构 `MainShellView`（iPhone 4-Tab Bar / iPad `NavigationSplitView`）、`AppRouter` 与 3 步可跳过复古引导页 `OnboardingView`（含可试敲机械键）。
+- 实现温暖书桌首页 `HomeDeskView` / `HomeDeskViewModel`（时段问候、今日日期、今日手绘心情、Hero 打字机 1 步开始/继续创作、日记/信件/明信片快捷入口、可切换本地写作提示便签与最近作品书架）。
+- 新增 8 种原创手绘水彩光晕心情矢量与 5 种手绘线条天气矢量（`VintageArtworkViews.swift`、`MoodPickerSheet`，零系统 Emoji）。
+- 实现本地沙箱照片存储服务 `FileStorageService`（相对路径、自动缩放与缩略图、重绘剥离 GPS EXIF、SHA-256 校验、两阶段安全删除与孤立目录清理）与离线双语 `WritingPromptLibrary`。
+- 升级统一 `TypewriterEditorView` 支持日记元数据薄条（心情/天气/日期/标签/`PhotosUI` 照片/收藏），并扩展 `DocumentRenderEngine` 支持多页 A4 PDF 离线导出。
+- 实现治愈系日记模块：`JournalCalendarView`（月历心情标识 + 同日多篇）、`JournalTimelineView`（全文搜索 + 心情/标签/收藏筛选 + 拍立得缩略图）、`JournalDetailView`（确定性油墨只读视图 + 编辑/收藏/复制/PNG & PDF 导出/确认删除）。
+- 新增 Phase 2 配套 `CorrespondenceHubView`（信件/明信片草稿入口）、`StudioRootView`（默认纸墨、音效触觉、写作提示开关、深浅外观切换），并将 `Localizable.xcstrings` 扩充至 136 条中英双语键值。
+- 新增 `FileStorageServiceTests`、`JournalManagementTests` 与多页 A4 PDF 导出单测；Xcode 16.4 CI（Run `#47602360821`）**18/18 单元测试全部通过**。
+
 ### Phase 1 — 核心打字机引擎 (2026-12-01)
 #### Added
 - 初始化 XcodeGen 工程配置（`project.yml`）、GitHub Actions `macos-15` iOS 编译测试工作流、`PrivacyInfo.xcprivacy`、`Assets.xcassets` 与中英双语 `Localizable.xcstrings`。

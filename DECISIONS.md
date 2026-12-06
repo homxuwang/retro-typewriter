@@ -68,3 +68,13 @@
 - **日期**：2026-12-01 | **状态**：已采纳（Phase 1 实装）
 - **决策**：在真实录制音效包入库前，`MechanicalSoundSynthesizer` 于启动期预生成 6 组略有差异的按键、空格、退格、回车、黄铜铃声、卷纸与退纸 PCM 缓冲；若 `Resources/Sounds/` 中存在 `key_01..06.caf/.wav` 等真实采样，`TypewriterSoundEngine` 自动优先解码替换。
 - **理由**：保证 Phase 1 开箱即具备零版权风险、低延迟、可重叠播放的真实感机械音效体验，且后续升级工作室录音零代码改动。
+
+## ADR-012：8 种心情与 5 种天气采用原创代码手绘矢量 + 水彩光晕（零系统 Emoji）
+- **日期**：2026-12-05 | **状态**：已采纳（Phase 2 实装）
+- **决策**：在 `VintageArtworkViews.swift` 中通过 SwiftUI `Canvas` 统一绘制暖棕细线（`#5C4A3D`）与柔和复古水彩光晕的 8 种心情及 5 种天气图标，同时服务于首页、日历微标、时间轴、编辑器与详情页。
+- **理由**：彻底规避普通系统 Emoji 破坏复古编辑部视觉一致性的问题，保证任意分辨率清晰无锯齿、零外部版权风险且包体增量为 0 KB。
+
+## ADR-013：生活照片采用 `FileStorageService` 相对路径 + 重绘剥离 EXIF + 两阶段安全删除
+- **日期**：2026-12-05 | **状态**：已采纳（Phase 2 实装）
+- **决策**：相册选图经 `UIGraphicsImageRenderer` 重绘缩放为 ≤2400px 主图与 ≤480px 缩略图写入 `<Application Support>/RetroTypewriter/Media/<documentID>/`，SwiftData 仅记录相对路径与 SHA-256 校验和；删除作品时先提交 SwiftData 事务成功后再删除磁盘目录，并辅以冷启动延迟孤立目录清理（10 分钟安全期）。
+- **理由**：防止 SwiftData SQLite 膨胀、自动剥离照片 GPS 隐私元数据、避免 iOS 容器路径更新导致破图，并确保数据库异常回滚时绝不误删磁盘照片。

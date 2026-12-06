@@ -345,19 +345,20 @@ struct TypewriterEditorView: View {
                 .buttonStyle(.plain)
 
                 // PhotosUI Picker Pill
+                let photoCount = viewModel.attachments.count
                 PhotosPicker(selection: $selectedPhotoItem, matching: .images, photoLibrary: .shared()) {
                     HStack(spacing: 4) {
                         Image(systemName: "photo")
                             .font(.system(size: 11))
-                        if viewModel.attachments.isEmpty {
+                        if photoCount == 0 {
                             Text("journal.meta.photo")
                                 .font(DesignTokens.Typography.uiCaption)
                         } else {
-                            Text("\(viewModel.attachments.count)")
+                            Text("\(photoCount)")
                                 .font(DesignTokens.Typography.monoCaption)
                         }
                     }
-                    .foregroundStyle(viewModel.attachments.isEmpty ? DesignTokens.Colors.secondaryText : DesignTokens.Colors.sageAccent)
+                    .foregroundStyle(photoCount == 0 ? DesignTokens.Colors.secondaryText : DesignTokens.Colors.sageAccent)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(
