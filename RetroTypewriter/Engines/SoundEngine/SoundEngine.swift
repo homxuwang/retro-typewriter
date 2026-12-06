@@ -25,13 +25,22 @@ final class TypewriterSoundEngine {
         }
     }
 
+    var pitchShiftCents: Float = 0.0 {
+        didSet {
+            let clamped = max(-600.0, min(600.0, pitchShiftCents))
+            pitchNode.pitch = clamped
+        }
+    }
+
     private let audioEngine = AVAudioEngine()
+    private let pitchNode = AVAudioUnitTimePitch()
     private var playerNodes: [AVAudioPlayerNode] = []
     private var nextNodeIndex: Int = 0
     private var buffers: [TypewriterSoundCue: [AVAudioPCMBuffer]] = [:]
     private var lastKeyVariantIndex: Int = -1
     private var isConfigured = false
     private let audioFormat: AVAudioFormat
+    private var auditionTask: Task<Void, Never>?
 
     init(poolSize: Int = 8) {
         self.audioFormat = AVAudioFormat(
@@ -90,6 +99,39 @@ final class TypewriterSoundEngine {
         }
     }
 
+    /// Plays a brief tactile mechanical cadence (4 strikes + space + return bell)
+    /// pitched for the auditioned typewriter model, then restores the active pitch.
+    func playAuditionSequence(pitchShiftCents auditionPitch: Float) {
+        guard isEnabled, volume > 0.001 else { return }
+        auditionTask?.cancel()
+        let savedPitch = pitchShiftCents
+        pitchNode.pitch = max(-600.0, min(600.0, auditionPitch))
+
+        auditionTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            let cues: [(TypewriterSoundCue, UInt64, Float)] = [
+                (.keyStrike, 0, 0.95),
+                (.keyStrike, 95_000_000, 0.92),
+                (.keyStrike, 85_000_000, 0.98),
+                (.space, 90_000_000, 0.90),
+                (.keyStrike, 110_000_000, 0.96),
+                (.marginBell, 100_000_000, 0.72),
+                (.carriageReturn, 130_000_000, 0.92)
+            ]
+            for (cue, delayNS, scale) in cues {
+                if delayNS > 0 {
+                    try? await Task.sleep(nanoseconds: delayNS)
+                }
+                if Task.isCancelled { break }
+                self.play(cue, volumeScale: scale)
+            }
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            if !Task.isCancelled {
+                self.pitchNode.pitch = max(-600.0, min(600.0, savedPitch))
+            }
+        }
+    }
+
     func pauseForBackground() {
         if audioEngine.isRunning {
             audioEngine.pause()
@@ -104,10 +146,14 @@ final class TypewriterSoundEngine {
     // MARK: - Private Setup
 
     private func setupAudioGraph(poolSize: Int) {
+        audioEngine.attach(pitchNode)
+        pitchNode.pitch = pitchShiftCents
+        audioEngine.connect(pitchNode, to: audioEngine.mainMixerNode, format: audioFormat)
+
         for _ in 0..<poolSize {
             let node = AVAudioPlayerNode()
             audioEngine.attach(node)
-            audioEngine.connect(node, to: audioEngine.mainMixerNode, format: audioFormat)
+            audioEngine.connect(node, to: pitchNode, format: audioFormat)
             playerNodes.append(node)
         }
         audioEngine.mainMixerNode.outputVolume = volume

@@ -14,6 +14,7 @@ struct ExportRenderSnapshot: Sendable {
     var moodLabel: String? = nil
     var weatherLabel: String? = nil
     var tags: [String] = []
+    var decorations: [DecorationPlacementSnapshot] = []
 }
 
 struct RenderedPNGOutput: Sendable {
@@ -141,6 +142,13 @@ enum DocumentRenderEngine {
                         renderSeed: snapshot.renderSeed
                     )
                 }
+
+                StickerRenderer.drawDecorations(
+                    snapshot.decorations,
+                    pageIndex: 0,
+                    in: cgContext,
+                    canvasRect: pageRect
+                )
             }
 
             guard let pngData = image.pngData() else {
@@ -250,6 +258,14 @@ enum DocumentRenderEngine {
                     } else {
                         currentLocation = totalUTF16Length
                     }
+
+                    // Draw stickers placed on this page
+                    StickerRenderer.drawDecorations(
+                        snapshot.decorations,
+                        pageIndex: pageIndex,
+                        in: cgContext,
+                        canvasRect: pageRect
+                    )
 
                     // Subtle footer page number for multi-page documents
                     drawPageFooter(

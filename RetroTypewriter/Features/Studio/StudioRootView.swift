@@ -1,21 +1,19 @@
 import SwiftUI
 
-/// Studio & Preferences screen managing default paper/ink, sound/haptics,
-/// keyboard mode, writing prompts visibility, and appearance.
+/// Curated Studio / Asset Library showcasing all bundled stationery assets:
+/// 3 Typewriters, 6 Papers, 5 Ink Ribbons, 3 Font Schemes, 4 Envelopes, 3 Wax Seals,
+/// 6 Stamps, and 12 Decorative Stickers — with top-right navigation to Settings.
 struct StudioRootView: View {
     let environment: AppEnvironment
     let router: AppRouter
     let onAppearanceChanged: (AppAppearance) -> Void
 
+    @State private var selectedTypewriterID: String = "tw_classic_black"
     @State private var defaultPaperID: String = "paper_ivory_plain"
     @State private var defaultInkID: String = "ink_classic_black"
-    @State private var soundEnabled: Bool = true
-    @State private var soundVolume: Double = 0.8
-    @State private var hapticsEnabled: Bool = true
-    @State private var keyboardMode: KeyboardMode = .system
-    @State private var realisticModeEnabled: Bool = false
-    @State private var writingPromptsEnabled: Bool = true
-    @State private var appearance: AppAppearance = .system
+    @State private var defaultFontID: String = "font_classic_typewriter"
+    @State private var showingTypewriterCarousel = false
+    @State private var showingSettings = false
 
     private let catalog = ThemeCatalog.shared
 
@@ -23,13 +21,14 @@ struct StudioRootView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
-                    Text("tab.studio")
-                        .font(DesignTokens.Typography.editorialDisplay)
-                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
-
-                    defaultStationerySection
-                    preferencesSection
-                    privacyFootnote
+                    studioHeader
+                    typewritersSection
+                    papersSection
+                    inksSection
+                    fontsSection
+                    correspondenceStationerySection
+                    stampsSection
+                    stickersSection
                 }
                 .padding(.horizontal, DesignTokens.Spacing.md)
                 .padding(.top, DesignTokens.Spacing.sm)
@@ -39,41 +38,250 @@ struct StudioRootView: View {
             }
             .background(DesignTokens.Colors.deskBackground.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: $showingSettings) {
+                SettingsView(
+                    environment: environment,
+                    router: router,
+                    onAppearanceChanged: onAppearanceChanged
+                )
+            }
+            .sheet(isPresented: $showingTypewriterCarousel) {
+                TypewriterPickerSheet(
+                    selectedTypewriterID: selectedTypewriterID,
+                    soundEngine: environment.typewriterEngine.soundEngine,
+                    hapticEngine: environment.typewriterEngine.hapticEngine
+                ) { chosen in
+                    selectedTypewriterID = chosen.id
+                    persistDefaults()
+                }
+            }
             .onAppear(perform: loadSettings)
+            .onChange(of: router.dataRevision) { _, _ in
+                loadSettings()
+            }
         }
     }
 
-    private var defaultStationerySection: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-            Text("studio.section.stationery")
-                .font(DesignTokens.Typography.editorialSubhead)
-                .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+    // MARK: - Header
 
-            HStack(spacing: DesignTokens.Spacing.sm) {
-                ForEach(catalog.papers) { paper in
-                    let isSelected = paper.id == defaultPaperID
-                    Button {
-                        defaultPaperID = paper.id
-                        persistSettings()
-                    } label: {
-                        VStack(spacing: 6) {
-                            PaperSurfaceView(paper: paper, lineHeight: 14, topInset: 10, leftMarginX: 12)
-                                .frame(height: 68)
-                                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
-                                        .stroke(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider, lineWidth: isSelected ? 2 : 0.8)
-                                )
-                                .analogPaperShadow()
-                            Text(LocalizedStringKey(paper.localizedNameKey))
-                                .font(DesignTokens.Typography.uiCaption)
-                                .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .frame(maxWidth: .infinity)
-                }
+    private var studioHeader: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("tab.studio")
+                    .font(DesignTokens.Typography.editorialDisplay)
+                    .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                Text("studio.subtitle")
+                    .font(DesignTokens.Typography.uiCaption)
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
             }
+
+            Spacer()
+
+            Button {
+                showingSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                    .frame(width: 40, height: 40)
+                    .background(
+                        Circle()
+                            .fill(DesignTokens.Colors.surfaceElevated)
+                            .overlay(
+                                Circle()
+                                    .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
+                            )
+                    )
+            }
+            .buttonStyle(.plain)
+            .frame(minWidth: 44, minHeight: 44)
+            .accessibilityLabel(Text("settings.title"))
+        }
+    }
+
+    // MARK: - 1. My Typewriters (3)
+
+    private var typewritersSection: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            HStack {
+                sectionTitle(key: "studio.section.typewriters", count: catalog.typewriters.count)
+                Spacer()
+                Button {
+                    showingTypewriterCarousel = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("studio.action.browse_all")
+                            .font(DesignTokens.Typography.uiCaption.weight(.medium))
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 10, weight: .semibold))
+                    }
+                    .foregroundStyle(DesignTokens.Colors.warmBrown)
+                }
+                .buttonStyle(.plain)
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    ForEach(catalog.typewriters) { tw in
+                        typewriterCard(tw)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
+    private func typewriterCard(_ tw: TypewriterThemeManifest) -> some View {
+        let isSelected = tw.id == selectedTypewriterID
+        return VStack(alignment: .leading, spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(hex: tw.chassisHighlightHex),
+                                Color(hex: tw.chassisPrimaryHex),
+                                Color(hex: tw.chassisSecondaryHex)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .frame(height: 82)
+                    .overlay(alignment: .top) {
+                        Capsule()
+                            .fill(Color(hex: tw.metalTrimHex).opacity(0.75))
+                            .frame(height: 3)
+                            .padding(.horizontal, 18)
+                            .padding(.top, 10)
+                    }
+                    .overlay(alignment: .center) {
+                        Rectangle()
+                            .fill(Color(hex: tw.accentStripeHex))
+                            .frame(height: 2)
+                            .padding(.horizontal, 24)
+                            .offset(y: -4)
+                    }
+                    .overlay(alignment: .bottom) {
+                        HStack(spacing: 5) {
+                            ForEach(0..<6, id: \.self) { _ in
+                                RoundedRectangle(cornerRadius: tw.keycapStyle == .vintageRoundRing ? 7 : 3)
+                                    .fill(Color(hex: tw.keycapFillHex))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: tw.keycapStyle == .vintageRoundRing ? 7 : 3)
+                                            .stroke(Color(hex: tw.keycapRingHex), lineWidth: 1)
+                                    )
+                                    .frame(width: 13, height: 13)
+                            }
+                        }
+                        .padding(.bottom, 12)
+                    }
+            }
+
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(LocalizedStringKey(tw.localizedNameKey))
+                        .font(DesignTokens.Typography.editorialSubhead)
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                        .lineLimit(1)
+                    Text(isSelected ? String(localized: "typewriter.picker.active") : String(localized: "studio.tap_to_use"))
+                        .font(DesignTokens.Typography.monoCaption)
+                        .foregroundStyle(isSelected ? DesignTokens.Colors.sageAccent : DesignTokens.Colors.secondaryText)
+                }
+
+                Spacer()
+
+                Button {
+                    environment.typewriterEngine.soundEngine.playAuditionSequence(
+                        pitchShiftCents: Float(tw.pitchShiftCents)
+                    )
+                    environment.typewriterEngine.hapticEngine.play(.keyStrike)
+                } label: {
+                    Image(systemName: "speaker.wave.2")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(DesignTokens.Colors.warmBrown)
+                        .frame(width: 30, height: 30)
+                        .background(
+                            Circle()
+                                .fill(DesignTokens.Colors.warmBrown.opacity(0.12))
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("typewriter.picker.audition"))
+            }
+        }
+        .padding(12)
+        .frame(width: 194)
+        .background(
+            RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                .fill(DesignTokens.Colors.surfaceElevated)
+                .overlay(
+                    RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                        .stroke(
+                            isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
+                            lineWidth: isSelected ? 1.8 : 0.8
+                        )
+                )
+        )
+        .analogPaperShadow()
+        .onTapGesture {
+            selectedTypewriterID = tw.id
+            persistDefaults()
+            environment.typewriterEngine.soundEngine.play(.keyStrike, volumeScale: 0.9)
+            environment.typewriterEngine.hapticEngine.play(.keyStrike)
+        }
+    }
+
+    // MARK: - 2. Papers (6)
+
+    private var papersSection: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            sectionTitle(key: "studio.section.papers", count: catalog.papers.count)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    ForEach(catalog.papers) { paper in
+                        let isSelected = paper.id == defaultPaperID
+                        Button {
+                            defaultPaperID = paper.id
+                            persistDefaults()
+                        } label: {
+                            VStack(spacing: 6) {
+                                PaperSurfaceView(paper: paper, lineHeight: 14, topInset: 10, leftMarginX: 12)
+                                    .frame(width: 96, height: 74)
+                                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
+                                            .stroke(
+                                                isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
+                                                lineWidth: isSelected ? 2 : 0.8
+                                            )
+                                    )
+                                    .analogPaperShadow()
+                                Text(LocalizedStringKey(paper.localizedNameKey))
+                                    .font(DesignTokens.Typography.uiCaption)
+                                    .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)
+                                    .lineLimit(1)
+                            }
+                            .frame(width: 98)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
+    // MARK: - 3. Ink Ribbons (5) with Live Sample Strip
+
+    private var inksSection: some View {
+        let activePaper = catalog.paper(id: defaultPaperID)
+        let activeInk = catalog.ink(id: defaultInkID)
+        let activeFont = catalog.fontScheme(id: defaultFontID)
+
+        return VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            sectionTitle(key: "studio.section.inks", count: catalog.inks.count)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: DesignTokens.Spacing.sm) {
@@ -81,12 +289,12 @@ struct StudioRootView: View {
                         let isSelected = ink.id == defaultInkID
                         Button {
                             defaultInkID = ink.id
-                            persistSettings()
+                            persistDefaults()
                         } label: {
                             VStack(spacing: 5) {
                                 Circle()
                                     .fill(Color(hex: ink.hexColor))
-                                    .frame(width: 32, height: 32)
+                                    .frame(width: 34, height: 34)
                                     .overlay(
                                         Circle()
                                             .stroke(isSelected ? DesignTokens.Colors.warmBrown : Color.clear, lineWidth: 2)
@@ -103,133 +311,226 @@ struct StudioRootView: View {
                     }
                 }
             }
+
+            // Live Ink + Paper + Font Specimen Card
+            ZStack(alignment: .leading) {
+                PaperSurfaceView(paper: activePaper, lineHeight: 20, topInset: 14, leftMarginX: 16)
+                    .frame(height: 62)
+                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
+                            .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.7)
+                    )
+
+                Text("studio.ink.specimen")
+                    .font(FontSchemeResolver.swiftUIFont(for: activeFont, scale: 0.88))
+                    .foregroundStyle(Color(hex: activeInk.hexColor).opacity((activeInk.minOpacity + activeInk.maxOpacity) * 0.5))
+                    .lineLimit(1)
+                    .padding(.horizontal, 18)
+            }
+            .analogPaperShadow()
         }
     }
 
-    private var preferencesSection: some View {
+    // MARK: - 4. Font Schemes (3)
+
+    private var fontsSection: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-            Text("settings.section.experience")
+            sectionTitle(key: "studio.section.fonts", count: catalog.fonts.count)
+
+            VStack(spacing: DesignTokens.Spacing.xs) {
+                ForEach(catalog.fonts) { scheme in
+                    let isSelected = scheme.id == defaultFontID
+                    Button {
+                        defaultFontID = scheme.id
+                        persistDefaults()
+                    } label: {
+                        HStack(spacing: DesignTokens.Spacing.sm) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(spacing: 6) {
+                                    Text(LocalizedStringKey(scheme.localizedNameKey))
+                                        .font(DesignTokens.Typography.uiCallout.weight(.medium))
+                                        .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.inkPrimaryUI)
+                                    Text(scheme.license)
+                                        .font(DesignTokens.Typography.monoCaption)
+                                        .foregroundStyle(DesignTokens.Colors.mutedMetaText)
+                                }
+                                Text("Slow living, handwritten memories · 复古慢写一页好时光")
+                                    .font(FontSchemeResolver.swiftUIFont(for: scheme, scale: 0.86))
+                                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            if isSelected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(DesignTokens.Colors.warmBrown)
+                            }
+                        }
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                                .fill(DesignTokens.Colors.surfaceElevated)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                                        .stroke(
+                                            isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
+                                            lineWidth: isSelected ? 1.6 : 0.8
+                                        )
+                                )
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    // MARK: - 5. Envelopes (4) & Wax Seals (3)
+
+    private var correspondenceStationerySection: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            sectionTitle(
+                key: "studio.section.envelopes_seals",
+                count: catalog.envelopes.count + catalog.waxSeals.count
+            )
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    ForEach(catalog.envelopes) { env in
+                        VStack(spacing: 6) {
+                            VintageEnvelopeView(
+                                envelope: env,
+                                waxSeal: nil,
+                                stamp: nil,
+                                recipient: "",
+                                isSealed: false
+                            )
+                            .frame(width: 112)
+                            Text(LocalizedStringKey(env.localizedNameKey))
+                                .font(DesignTokens.Typography.monoCaption)
+                                .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        }
+                    }
+
+                    ForEach(catalog.waxSeals) { seal in
+                        VStack(spacing: 6) {
+                            VintageWaxSealView(seal: seal, size: 56)
+                                .frame(width: 76, height: 74)
+                                .background(
+                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.card)
+                                        .fill(DesignTokens.Colors.surfaceElevated)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: DesignTokens.Radii.card)
+                                                .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.7)
+                                        )
+                                )
+                            Text(LocalizedStringKey(seal.localizedNameKey))
+                                .font(DesignTokens.Typography.monoCaption)
+                                .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
+    // MARK: - 6. Stamps (6)
+
+    private var stampsSection: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            sectionTitle(key: "studio.section.stamps", count: catalog.stamps.count)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    ForEach(catalog.stamps) { stamp in
+                        VStack(spacing: 5) {
+                            VintageStampView(stamp: stamp, width: 54)
+                            Text(LocalizedStringKey(stamp.localizedNameKey))
+                                .font(DesignTokens.Typography.monoCaption)
+                                .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        }
+                        .frame(width: 66)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
+    // MARK: - 7. Decorative Stickers (12)
+
+    private var stickersSection: some View {
+        let columns = [GridItem(.adaptive(minimum: 84), spacing: DesignTokens.Spacing.xs)]
+
+        return VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            sectionTitle(key: "studio.section.stickers", count: catalog.stickers.count)
+
+            LazyVGrid(columns: columns, spacing: DesignTokens.Spacing.xs) {
+                ForEach(catalog.stickers) { sticker in
+                    VStack(spacing: 5) {
+                        VintageStickerView(sticker: sticker)
+                            .aspectRatio(
+                                CGFloat(sticker.baseWidth / max(1, sticker.baseHeight)),
+                                contentMode: .fit
+                            )
+                            .frame(maxWidth: 56, maxHeight: 42)
+                            .frame(height: 46)
+
+                        Text(LocalizedStringKey(sticker.localizedNameKey))
+                            .font(DesignTokens.Typography.monoCaption)
+                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                            .fill(DesignTokens.Colors.surfaceElevated)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                                    .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.7)
+                            )
+                    )
+                }
+            }
+        }
+    }
+
+    private func sectionTitle(key: String, count: Int) -> some View {
+        HStack(spacing: 6) {
+            Text(LocalizedStringKey(key))
                 .font(DesignTokens.Typography.editorialSubhead)
                 .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
-
-            VStack(spacing: 0) {
-                Toggle(isOn: $writingPromptsEnabled) {
-                    Text("studio.setting.prompts")
-                        .font(DesignTokens.Typography.uiBody)
-                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
-                }
-                .tint(DesignTokens.Colors.warmBrown)
-                .padding(DesignTokens.Spacing.md)
-                .onChange(of: writingPromptsEnabled) { _, _ in persistSettings() }
-
-                Divider().background(DesignTokens.Colors.hairlineDivider)
-
-                Toggle(isOn: $soundEnabled) {
-                    Text("settings.sound.toggle")
-                        .font(DesignTokens.Typography.uiBody)
-                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
-                }
-                .tint(DesignTokens.Colors.warmBrown)
-                .padding(DesignTokens.Spacing.md)
-                .onChange(of: soundEnabled) { _, _ in persistSettings() }
-
-                if soundEnabled {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("settings.sound.volume")
-                            .font(DesignTokens.Typography.uiCaption)
-                            .foregroundStyle(DesignTokens.Colors.secondaryText)
-                        Slider(value: $soundVolume, in: 0...1)
-                            .tint(DesignTokens.Colors.warmBrown)
-                            .onChange(of: soundVolume) { _, _ in persistSettings() }
-                    }
-                    .padding(.horizontal, DesignTokens.Spacing.md)
-                    .padding(.bottom, DesignTokens.Spacing.md)
-                }
-
-                Divider().background(DesignTokens.Colors.hairlineDivider)
-
-                Toggle(isOn: $hapticsEnabled) {
-                    Text("settings.haptics.toggle")
-                        .font(DesignTokens.Typography.uiBody)
-                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
-                }
-                .tint(DesignTokens.Colors.warmBrown)
-                .padding(DesignTokens.Spacing.md)
-                .onChange(of: hapticsEnabled) { _, _ in persistSettings() }
-
-                Divider().background(DesignTokens.Colors.hairlineDivider)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("studio.setting.appearance")
-                        .font(DesignTokens.Typography.uiCaption)
-                        .foregroundStyle(DesignTokens.Colors.secondaryText)
-                    Picker("", selection: $appearance) {
-                        Text("studio.appearance.system").tag(AppAppearance.system)
-                        Text("studio.appearance.light").tag(AppAppearance.light)
-                        Text("studio.appearance.dark").tag(AppAppearance.dark)
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: appearance) { _, newValue in
-                        persistSettings()
-                        onAppearanceChanged(newValue)
-                    }
-                }
-                .padding(DesignTokens.Spacing.md)
-            }
-            .background(DesignTokens.Colors.surfaceElevated)
-            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
-                    .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
-            )
-        }
-    }
-
-    private var privacyFootnote: some View {
-        HStack(alignment: .top, spacing: DesignTokens.Spacing.sm) {
-            Image(systemName: "lock.shield")
-                .font(.system(size: 16))
-                .foregroundStyle(DesignTokens.Colors.sageAccent)
-            Text("studio.privacy.note")
-                .font(DesignTokens.Typography.uiCaption)
-                .foregroundStyle(DesignTokens.Colors.secondaryText)
-        }
-        .padding(DesignTokens.Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
-                .fill(DesignTokens.Colors.surfaceElevated.opacity(0.75))
-                .overlay(
-                    RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
-                        .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.7)
+            Text("\(count)")
+                .font(DesignTokens.Typography.monoCaption)
+                .foregroundStyle(DesignTokens.Colors.mutedMetaText)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(
+                    Capsule()
+                        .fill(DesignTokens.Colors.surfaceElevated)
                 )
-        )
+        }
     }
+
+    // MARK: - Persistence
 
     private func loadSettings() {
         guard let settings = try? environment.documentRepository.fetchOrCreateSettings() else { return }
+        selectedTypewriterID = settings.selectedTypewriterID
         defaultPaperID = settings.defaultPaperID
         defaultInkID = settings.defaultInkID
-        soundEnabled = settings.soundEnabled
-        soundVolume = settings.soundVolume
-        hapticsEnabled = settings.hapticsEnabled
-        keyboardMode = settings.keyboardMode
-        realisticModeEnabled = settings.realisticModeEnabled
-        writingPromptsEnabled = settings.writingPromptsEnabled
-        appearance = settings.appearance
+        defaultFontID = settings.defaultFontID
     }
 
-    private func persistSettings() {
+    private func persistDefaults() {
         guard let settings = try? environment.documentRepository.fetchOrCreateSettings() else { return }
+        settings.selectedTypewriterID = selectedTypewriterID
         settings.defaultPaperID = defaultPaperID
         settings.defaultInkID = defaultInkID
-        settings.soundEnabled = soundEnabled
-        settings.soundVolume = soundVolume
-        settings.hapticsEnabled = hapticsEnabled
-        settings.keyboardMode = keyboardMode
-        settings.realisticModeEnabled = realisticModeEnabled
-        settings.writingPromptsEnabled = writingPromptsEnabled
-        settings.appearance = appearance
+        settings.defaultFontID = defaultFontID
         environment.typewriterEngine.applySettings(settings)
         try? environment.documentRepository.save()
         router.notifyDataChanged()

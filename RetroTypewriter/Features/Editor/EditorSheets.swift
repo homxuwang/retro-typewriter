@@ -11,8 +11,10 @@ struct EditorSettingsSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
+                    typewriterSection
                     paperSection
                     inkSection
+                    fontSection
                     experienceSection
                 }
                 .padding(DesignTokens.Spacing.md)
@@ -31,38 +33,155 @@ struct EditorSettingsSheet: View {
         }
     }
 
+    private var typewriterSection: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            Text("settings.section.typewriter")
+                .font(DesignTokens.Typography.editorialSubhead)
+                .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                ForEach(viewModel.availableTypewriters) { tw in
+                    let isSelected = tw.id == viewModel.activeTypewriter.id
+                    Button {
+                        viewModel.selectTypewriter(tw)
+                    } label: {
+                        VStack(spacing: 6) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: DesignTokens.Radii.paper, style: .continuous)
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [Color(hex: tw.chassisHighlightHex), Color(hex: tw.chassisPrimaryHex)],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+                                    .frame(height: 54)
+                                    .overlay(alignment: .top) {
+                                        Capsule()
+                                            .fill(Color(hex: tw.metalTrimHex).opacity(0.75))
+                                            .frame(height: 3)
+                                            .padding(.horizontal, 12)
+                                            .padding(.top, 8)
+                                    }
+                                    .overlay(alignment: .bottom) {
+                                        HStack(spacing: 4) {
+                                            ForEach(0..<4, id: \.self) { _ in
+                                                RoundedRectangle(cornerRadius: tw.keycapStyle == .vintageRoundRing ? 6 : 3)
+                                                    .fill(Color(hex: tw.keycapFillHex))
+                                                    .overlay(
+                                                        RoundedRectangle(cornerRadius: tw.keycapStyle == .vintageRoundRing ? 6 : 3)
+                                                            .stroke(Color(hex: tw.keycapRingHex), lineWidth: 0.9)
+                                                    )
+                                                    .frame(width: 11, height: 11)
+                                            }
+                                        }
+                                        .padding(.bottom, 8)
+                                    }
+                            }
+                            .overlay(
+                                RoundedRectangle(cornerRadius: DesignTokens.Radii.paper, style: .continuous)
+                                    .stroke(
+                                        isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
+                                        lineWidth: isSelected ? 2 : 0.8
+                                    )
+                            )
+
+                            Text(LocalizedStringKey(tw.localizedNameKey))
+                                .font(DesignTokens.Typography.uiCaption)
+                                .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
     private var paperSection: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             Text("settings.section.paper")
                 .font(DesignTokens.Typography.editorialSubhead)
                 .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
 
-            HStack(spacing: DesignTokens.Spacing.sm) {
-                ForEach(viewModel.availablePapers) { paper in
-                    let isSelected = paper.id == viewModel.activePaper.id
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    ForEach(viewModel.availablePapers) { paper in
+                        let isSelected = paper.id == viewModel.activePaper.id
+                        Button {
+                            viewModel.selectPaper(paper)
+                        } label: {
+                            VStack(spacing: DesignTokens.Spacing.xs) {
+                                PaperSurfaceView(paper: paper, lineHeight: 14, topInset: 10, leftMarginX: 12)
+                                    .frame(width: 96, height: 68)
+                                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
+                                            .stroke(
+                                                isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
+                                                lineWidth: isSelected ? 2 : 0.8
+                                            )
+                                    )
+                                    .analogPaperShadow()
+
+                                Text(LocalizedStringKey(paper.localizedNameKey))
+                                    .font(DesignTokens.Typography.uiCaption)
+                                    .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)
+                                    .lineLimit(1)
+                            }
+                            .frame(width: 98)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
+    private var fontSection: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            Text("settings.section.font")
+                .font(DesignTokens.Typography.editorialSubhead)
+                .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+
+            VStack(spacing: DesignTokens.Spacing.xs) {
+                ForEach(viewModel.availableFonts) { scheme in
+                    let isSelected = scheme.id == viewModel.activeFont.id
                     Button {
-                        viewModel.selectPaper(paper)
+                        viewModel.selectFont(scheme)
                     } label: {
-                        VStack(spacing: DesignTokens.Spacing.xs) {
-                            PaperSurfaceView(paper: paper, lineHeight: 14, topInset: 10, leftMarginX: 12)
-                                .frame(height: 68)
-                                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                        HStack(spacing: DesignTokens.Spacing.sm) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(LocalizedStringKey(scheme.localizedNameKey))
+                                    .font(DesignTokens.Typography.uiCallout.weight(.medium))
+                                    .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.inkPrimaryUI)
+                                Text("Aa 1968 · 慢写一页好时光")
+                                    .font(FontSchemeResolver.swiftUIFont(for: scheme, scale: 0.84))
+                                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            if isSelected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(DesignTokens.Colors.warmBrown)
+                            }
+                        }
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
+                                .fill(DesignTokens.Colors.surfaceElevated)
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
+                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
                                         .stroke(
                                             isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.hairlineDivider,
-                                            lineWidth: isSelected ? 2 : 0.8
+                                            lineWidth: isSelected ? 1.5 : 0.8
                                         )
                                 )
-                                .analogPaperShadow()
-
-                            Text(LocalizedStringKey(paper.localizedNameKey))
-                                .font(DesignTokens.Typography.uiCaption)
-                                .foregroundStyle(isSelected ? DesignTokens.Colors.warmBrown : DesignTokens.Colors.secondaryText)
-                        }
+                        )
                     }
                     .buttonStyle(.plain)
-                    .frame(maxWidth: .infinity)
                 }
             }
         }

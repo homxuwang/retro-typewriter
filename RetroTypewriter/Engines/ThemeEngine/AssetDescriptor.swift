@@ -266,3 +266,37 @@ struct PostcardTemplateManifest: AssetDescriptorProtocol, Equatable {
     let accentBorderHex: String
     let defaultFilterID: String
 }
+
+enum StickerArtworkKind: String, Codable, CaseIterable, Sendable {
+    case tapeCream
+    case tapeSage
+    case tapeRose
+    case driedLavender
+    case pressedLeaf
+    case brassClip
+    case vintageTicket
+    case coffeeRing
+    case tinyStars
+    case waxHeart
+    case dateLabel
+    case sleepingCat
+}
+
+struct StickerManifest: AssetDescriptorProtocol, Equatable {
+    let id: String
+    let type: AssetType
+    let localizedNameKey: String
+    let version: String
+    let author: String
+    let license: String
+    let isFree: Bool
+    let isPro: Bool
+    let minSchemaVersion: Int
+
+    let artwork: StickerArtworkKind
+    let primaryHex: String
+    let accentHex: String
+    let baseWidth: Double
+    let baseHeight: Double
+}
+

@@ -1,4 +1,5 @@
 import CoreText
+import SwiftUI
 import UIKit
 
 /// Resolves a `FontSchemeManifest` into a `UIFont` with explicit CJK cascade fallback
@@ -31,6 +32,10 @@ enum FontSchemeResolver {
 
         let descriptor = UIFontDescriptor(fontAttributes: attributes)
         return UIFont(descriptor: descriptor, size: pointSize)
+    }
+
+    static func swiftUIFont(for scheme: FontSchemeManifest, scale: CGFloat = 1.0) -> Font {
+        Font(resolveFont(for: scheme, scale: scale) as CTFont)
     }
 
     static func paragraphStyle(for scheme: FontSchemeManifest, scale: CGFloat = 1.0) -> NSParagraphStyle {

@@ -21,6 +21,7 @@ final class TypewriterEditorViewModel {
     var tags: [String]
     var promptID: String?
     private(set) var attachments: [DocumentAttachment]
+    private(set) var decorations: [DecorationPlacement] = []
 
     // Letter Metadata State
     var letterRecipient: String = ""
@@ -123,6 +124,7 @@ final class TypewriterEditorViewModel {
         self.tags = initialDoc.journalMetadata?.tags ?? []
         self.promptID = initialDoc.journalMetadata?.promptID
         self.attachments = (initialDoc.attachments ?? []).sorted(by: { $0.sortOrder < $1.sortOrder })
+        self.decorations = (initialDoc.decorations ?? []).sorted(by: { $0.zIndex < $1.zIndex })
 
         let catalog = engine.themeCatalog
         self.activeTypewriter = catalog.typewriter(id: initialDoc.typewriterID)
@@ -137,6 +139,7 @@ final class TypewriterEditorViewModel {
         self.hapticsEnabled = loadedSettings.hapticsEnabled
 
         engine.applySettings(loadedSettings)
+        engine.applyTypewriterTheme(activeTypewriter)
         syncCorrespondenceFields(from: initialDoc)
 
         self.autoSaveCoordinator = AutoSaveCoordinator(debounceMilliseconds: 800) { [weak self] in
@@ -146,11 +149,24 @@ final class TypewriterEditorViewModel {
     }
 
     var autoSaveState: AutoSaveState { autoSaveCoordinator.state }
+    var availableTypewriters: [TypewriterThemeManifest] { engine.themeCatalog.typewriters }
     var availablePapers: [PaperThemeManifest] { engine.themeCatalog.papers }
     var availableInks: [InkThemeManifest] { engine.themeCatalog.inks }
+    var availableFonts: [FontSchemeManifest] { engine.themeCatalog.fonts }
     var isJournalDocument: Bool { currentDocument.documentType == .journal }
     var isLetterDocument: Bool { currentDocument.documentType == .letter }
     var isPostcardDocument: Bool { currentDocument.documentType == .postcard }
+
+    var activeStickerPageIndex: Int {
+        if isPostcardDocument {
+            return editingPostcardFront ? 0 : 1
+        }
+        return 0
+    }
+
+    var decorationSnapshots: [DecorationPlacementSnapshot] {
+        decorations.map { DecorationPlacementSnapshot(placement: $0) }
+    }
 
     var activePrompt: WritingPrompt? {
         guard let promptID else { return nil }
@@ -402,11 +418,81 @@ final class TypewriterEditorViewModel {
             ink: activeInk,
             fontScheme: activeFont,
             stamp: catalog.stamp(id: postcardStampID),
-            postmark: catalog.postmark(id: postcardPostmarkID)
+            postmark: catalog.postmark(id: postcardPostmarkID),
+            decorations: decorationSnapshots
         )
     }
 
-    // MARK: - Theme & Settings Changes (Zero Text Loss)
+    // MARK: - Theme, Font & Sticker Decorations (Zero Text Loss)
+
+    func selectTypewriter(_ typewriter: TypewriterThemeManifest) {
+        activeTypewriter = typewriter
+        currentDocument.typewriterID = typewriter.id
+        settings.selectedTypewriterID = typewriter.id
+        currentDocument.updatedAt = Date()
+        engine.applyTypewriterTheme(typewriter)
+        engine.soundEngine.play(.keyStrike, volumeScale: 0.9)
+        engine.hapticEngine.play(.keyStrike)
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func selectFont(_ font: FontSchemeManifest) {
+        activeFont = font
+        currentDocument.fontID = font.id
+        settings.defaultFontID = font.id
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func addSticker(assetID: String, pageIndex: Int? = nil) {
+        let targetPage = pageIndex ?? activeStickerPageIndex
+        let countOnPage = decorations.filter { $0.pageIndex == targetPage }.count
+        // Gentle staggered default drop point in upper-right corner so stickers don't pile directly on top of one another.
+        let offset = Double(countOnPage % 5) * 0.05
+        let startX = DecorationPlacementSnapshot.clampCoordinate(0.76 - offset)
+        let startY = DecorationPlacementSnapshot.clampCoordinate(0.24 + offset)
+        do {
+            let added = try repository.addDecoration(
+                assetID: assetID,
+                pageIndex: targetPage,
+                normalizedX: startX,
+                normalizedY: startY,
+                to: currentDocument
+            )
+            decorations.append(added)
+            engine.hapticEngine.play(.keyStrike)
+        } catch {
+            exportErrorMessage = error.localizedDescription
+        }
+    }
+
+    func updateDecoration(
+        id: UUID,
+        normalizedX: Double,
+        normalizedY: Double,
+        scale: Double,
+        rotation: Double
+    ) {
+        guard let target = decorations.first(where: { $0.id == id }) else { return }
+        target.normalizedX = DecorationPlacementSnapshot.clampCoordinate(normalizedX)
+        target.normalizedY = DecorationPlacementSnapshot.clampCoordinate(normalizedY)
+        target.scale = DecorationPlacementSnapshot.clampScale(scale)
+        target.rotation = rotation
+        currentDocument.updatedAt = Date()
+        // Re-assign array to notify `@Observable` consumers immediately.
+        decorations = decorations.sorted(by: { $0.zIndex < $1.zIndex })
+        autoSaveCoordinator.scheduleSave()
+    }
+
+    func removeDecoration(id: UUID) {
+        guard let target = decorations.first(where: { $0.id == id }) else { return }
+        do {
+            try repository.removeDecoration(target, from: currentDocument)
+            decorations.removeAll(where: { $0.id == id })
+        } catch {
+            exportErrorMessage = error.localizedDescription
+        }
+    }
 
     func selectPaper(_ paper: PaperThemeManifest) {
         activePaper = paper
@@ -522,7 +608,8 @@ final class TypewriterEditorViewModel {
             fontScheme: activeFont,
             moodLabel: moodText,
             weatherLabel: weatherText,
-            tags: tags
+            tags: tags,
+            decorations: decorationSnapshots
         )
 
         Task.detached(priority: .userInitiated) {
@@ -640,12 +727,14 @@ final class TypewriterEditorViewModel {
         tags = document.journalMetadata?.tags ?? []
         promptID = document.journalMetadata?.promptID
         attachments = (document.attachments ?? []).sorted(by: { $0.sortOrder < $1.sortOrder })
+        decorations = (document.decorations ?? []).sorted(by: { $0.zIndex < $1.zIndex })
 
         let catalog = engine.themeCatalog
         activeTypewriter = catalog.typewriter(id: document.typewriterID)
         activePaper = catalog.paper(id: document.paperID)
         activeInk = catalog.ink(id: document.inkID)
         activeFont = catalog.fontScheme(id: document.fontID)
+        engine.applyTypewriterTheme(activeTypewriter)
 
         syncCorrespondenceFields(from: document)
 

@@ -18,5 +18,45 @@
     ],
     "defaultPointSize": 17.0,
     "lineSpacing": 10.0
+  },
+  {
+    "id": "font_vintage_press",
+    "type": "font",
+    "localizedNameKey": "theme.font.vintage_press",
+    "version": "1.0.0",
+    "author": "Astigmatic / System CJK",
+    "license": "Apache-2.0",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "primaryLatinPostScriptName": "SpecialElite-Regular",
+    "fallbackLatinPostScriptName": "AmericanTypewriter",
+    "cjkFallbackPostScriptNames": [
+      "STSongti-SC-Regular",
+      "SongtiSC-Regular",
+      "PingFangSC-Regular"
+    ],
+    "defaultPointSize": 17.5,
+    "lineSpacing": 10.5
+  },
+  {
+    "id": "font_literary_letter",
+    "type": "font",
+    "localizedNameKey": "theme.font.literary_letter",
+    "version": "1.0.0",
+    "author": "Quote-Unquote Apps / LXGW",
+    "license": "SIL OFL 1.1",
+    "isFree": true,
+    "isPro": false,
+    "minSchemaVersion": 1,
+    "primaryLatinPostScriptName": "CourierPrime-Regular",
+    "fallbackLatinPostScriptName": "CourierNewPSMT",
+    "cjkFallbackPostScriptNames": [
+      "LXGWWenKaiLite-Regular",
+      "STKaitiSC-Regular",
+      "PingFangSC-Regular"
+    ],
+    "defaultPointSize": 17.0,
+    "lineSpacing": 10.5
   }
 ]

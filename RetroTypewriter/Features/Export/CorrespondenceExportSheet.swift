@@ -261,6 +261,9 @@ struct CorrespondenceExportSheet: View {
         let ink = catalog.ink(id: document.inkID)
         let font = catalog.fontScheme(id: document.fontID)
         let encoding = imageEncoding
+        let decorationSnapshots = (document.decorations ?? [])
+            .sorted(by: { $0.zIndex < $1.zIndex })
+            .map { DecorationPlacementSnapshot(placement: $0) }
 
         if document.documentType == .postcard {
             let meta = document.postcardMetadata
@@ -293,7 +296,8 @@ struct CorrespondenceExportSheet: View {
                 ink: ink,
                 fontScheme: font,
                 stamp: stamp,
-                postmark: postmark
+                postmark: postmark,
+                decorations: decorationSnapshots
             )
             let selectedPostcardMode = postcardMode
 
@@ -337,7 +341,8 @@ struct CorrespondenceExportSheet: View {
                 signature: meta?.signature ?? "",
                 paper: paper,
                 ink: ink,
-                fontScheme: font
+                fontScheme: font,
+                decorations: decorationSnapshots
             )
             let selectedMode = standardMode
 
@@ -380,7 +385,8 @@ struct CorrespondenceExportSheet: View {
                 fontScheme: font,
                 moodLabel: moodText,
                 weatherLabel: weatherText,
-                tags: document.journalMetadata?.tags ?? []
+                tags: document.journalMetadata?.tags ?? [],
+                decorations: decorationSnapshots
             )
             let selectedMode = standardMode
 

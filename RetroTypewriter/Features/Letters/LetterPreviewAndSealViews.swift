@@ -112,6 +112,14 @@ struct LetterPreviewView: View {
                         )
                         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
                     )
+                    .overlay {
+                        StickerCanvasOverlay(
+                            placements: (document.decorations ?? []).map { DecorationPlacementSnapshot(placement: $0) },
+                            pageIndex: 0,
+                            isInteractive: false
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                    }
                     .overlay(
                         RoundedRectangle(cornerRadius: DesignTokens.Radii.paper)
                             .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.7)

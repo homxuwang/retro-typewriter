@@ -20,6 +20,14 @@ protocol DocumentRepositoryProtocol {
     func duplicate(_ document: Document) throws -> Document
     func addPhotoAttachment(imageData: Data, to document: Document) throws -> DocumentAttachment
     func removeAttachment(_ attachment: DocumentAttachment, from document: Document) throws
+    func addDecoration(
+        assetID: String,
+        pageIndex: Int,
+        normalizedX: Double,
+        normalizedY: Double,
+        to document: Document
+    ) throws -> DecorationPlacement
+    func removeDecoration(_ decoration: DecorationPlacement, from document: Document) throws
     func save() throws
     func delete(_ document: Document) throws
     func fetchOrCreateSettings() throws -> UserSettings
@@ -206,6 +214,27 @@ final class SwiftDataDocumentRepository: DocumentRepositoryProtocol {
             copy.attachments = duplicatedAttachments
         }
 
+        let existingDecorations = (document.decorations ?? []).sorted(by: { $0.zIndex < $1.zIndex })
+        var duplicatedDecorations: [DecorationPlacement] = []
+        for dec in existingDecorations {
+            let cloned = DecorationPlacement(
+                documentID: copy.id,
+                assetID: dec.assetID,
+                pageIndex: dec.pageIndex,
+                normalizedX: dec.normalizedX,
+                normalizedY: dec.normalizedY,
+                scale: dec.scale,
+                rotation: dec.rotation,
+                zIndex: dec.zIndex,
+                document: copy
+            )
+            modelContext.insert(cloned)
+            duplicatedDecorations.append(cloned)
+        }
+        if !duplicatedDecorations.isEmpty {
+            copy.decorations = duplicatedDecorations
+        }
+
         try modelContext.save()
         return copy
     }
@@ -243,6 +272,43 @@ final class SwiftDataDocumentRepository: DocumentRepositoryProtocol {
         try modelContext.save()
         // Two-phase safe cleanup: remove disk file only after database commit succeeds.
         fileStorage.deleteAttachment(relativePath: pathToDelete)
+    }
+
+    func addDecoration(
+        assetID: String,
+        pageIndex: Int = 0,
+        normalizedX: Double = 0.78,
+        normalizedY: Double = 0.22,
+        to document: Document
+    ) throws -> DecorationPlacement {
+        let nextZ = ((document.decorations ?? []).map(\.zIndex).max() ?? -1) + 1
+        let placement = DecorationPlacement(
+            documentID: document.id,
+            assetID: assetID,
+            pageIndex: pageIndex,
+            normalizedX: DecorationPlacementSnapshot.clampCoordinate(normalizedX),
+            normalizedY: DecorationPlacementSnapshot.clampCoordinate(normalizedY),
+            scale: 1.0,
+            rotation: 0.0,
+            zIndex: nextZ,
+            document: document
+        )
+        modelContext.insert(placement)
+        if document.decorations == nil {
+            document.decorations = [placement]
+        } else {
+            document.decorations?.append(placement)
+        }
+        document.updatedAt = Date()
+        try modelContext.save()
+        return placement
+    }
+
+    func removeDecoration(_ decoration: DecorationPlacement, from document: Document) throws {
+        document.decorations?.removeAll(where: { $0.id == decoration.id })
+        modelContext.delete(decoration)
+        document.updatedAt = Date()
+        try modelContext.save()
     }
 
     func save() throws {

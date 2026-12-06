@@ -20,6 +20,7 @@ struct TypewriterEditorView: View {
     @State private var showingDatePickerSheet = false
     @State private var showingEnvelopeSheet = false
     @State private var showingPostcardDetailsSheet = false
+    @State private var showingStickerPicker = false
     @State private var showingLetterHeaderFields = true
     @State private var selectedPhotoItem: PhotosPickerItem?
 
@@ -135,6 +136,13 @@ struct TypewriterEditorView: View {
                 onChangeDate: { viewModel.setDocumentDate($0) }
             )
             .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showingStickerPicker) {
+            StickerPickerSheet { chosen in
+                viewModel.addSticker(assetID: chosen.id)
+            }
+            .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
         .onChange(of: selectedPhotoItem) { _, newItem in
@@ -264,6 +272,25 @@ struct TypewriterEditorView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("journal.action.favorite"))
                 }
+
+                Button {
+                    showingStickerPicker = true
+                } label: {
+                    Image(systemName: "sparkles.rectangle.stack")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                        .frame(width: 36, height: 36)
+                        .background(
+                            Circle()
+                                .fill(DesignTokens.Colors.surfaceElevated)
+                                .overlay(
+                                    Circle()
+                                        .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
+                                )
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("sticker.picker.title"))
 
                 Button {
                     showingSettingsSheet = true
@@ -663,7 +690,7 @@ struct TypewriterEditorView: View {
                 ZStack(alignment: .topLeading) {
                     if viewModel.bodyText.isEmpty {
                         Text("editor.placeholder")
-                            .font(.custom(viewModel.activeFont.primaryLatinPostScriptName, size: CGFloat(viewModel.activeFont.defaultPointSize)))
+                            .font(FontSchemeResolver.swiftUIFont(for: viewModel.activeFont))
                             .foregroundStyle(Color(hex: viewModel.activeInk.hexColor).opacity(0.32))
                             .padding(.horizontal, 26)
                             .padding(.top, 26)
@@ -691,6 +718,18 @@ struct TypewriterEditorView: View {
                     )
                 }
             }
+
+            StickerCanvasOverlay(
+                placements: viewModel.decorationSnapshots,
+                pageIndex: viewModel.isPostcardDocument ? 1 : 0,
+                isInteractive: true,
+                onUpdate: { id, nx, ny, scale, rot in
+                    viewModel.updateDecoration(id: id, normalizedX: nx, normalizedY: ny, scale: scale, rotation: rot)
+                },
+                onDelete: { id in
+                    viewModel.removeDecoration(id: id)
+                }
+            )
         }
         .clipShape(
             UnevenRoundedRectangle(

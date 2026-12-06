@@ -39,6 +39,12 @@ final class TypewriterEngine {
         soundEngine.isEnabled = settings.soundEnabled
         soundEngine.volume = Float(settings.soundVolume)
         hapticEngine.isEnabled = settings.hapticsEnabled
+        let theme = themeCatalog.typewriter(id: settings.selectedTypewriterID)
+        applyTypewriterTheme(theme)
+    }
+
+    func applyTypewriterTheme(_ theme: TypewriterThemeManifest) {
+        soundEngine.pitchShiftCents = Float(theme.pitchShiftCents)
     }
 
     func handleInputEvents(_ events: [TypewriterInputEvent], reduceMotion: Bool) {

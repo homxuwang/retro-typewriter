@@ -12,8 +12,24 @@ struct PostcardFrontEditorPanel: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
-                // Live WYSIWYG 3:2 Front Preview
-                PostcardFrontLiveView(snapshot: viewModel.buildPostcardSnapshot())
+                // Live WYSIWYG 3:2 Front Preview + Interactive Sticker Layer
+                ZStack {
+                    PostcardFrontLiveView(snapshot: viewModel.buildPostcardSnapshot())
+
+                    StickerCanvasOverlay(
+                        placements: viewModel.decorationSnapshots,
+                        pageIndex: 0,
+                        isInteractive: true,
+                        onUpdate: { id, nx, ny, scale, rot in
+                            viewModel.updateDecoration(id: id, normalizedX: nx, normalizedY: ny, scale: scale, rotation: rot)
+                        },
+                        onDelete: { id in
+                            viewModel.removeDecoration(id: id)
+                        }
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                }
+                .aspectRatio(1.5, contentMode: .fit)
 
                 // Photo Picker Button
                 let hasFrontPhoto = (viewModel.postcardFrontImage != nil)

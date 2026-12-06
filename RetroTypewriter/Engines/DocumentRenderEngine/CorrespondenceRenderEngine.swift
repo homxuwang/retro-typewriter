@@ -19,6 +19,7 @@ struct LetterExportSnapshot: Sendable {
     let paper: PaperThemeManifest
     let ink: InkThemeManifest
     let fontScheme: FontSchemeManifest
+    var decorations: [DecorationPlacementSnapshot] = []
 }
 
 struct PostcardExportSnapshot: Sendable {
@@ -37,6 +38,7 @@ struct PostcardExportSnapshot: Sendable {
     let fontScheme: FontSchemeManifest
     let stamp: StampManifest
     let postmark: PostmarkManifest
+    var decorations: [DecorationPlacementSnapshot] = []
 }
 
 struct RenderedImageOutput: Sendable {
@@ -136,7 +138,8 @@ enum CorrespondenceRenderEngine {
             renderSeed: snapshot.renderSeed,
             paper: snapshot.paper,
             ink: snapshot.ink,
-            fontScheme: snapshot.fontScheme
+            fontScheme: snapshot.fontScheme,
+            decorations: snapshot.decorations
         )
 
         if aspectRatio == .portrait4x5 {
@@ -154,7 +157,8 @@ enum CorrespondenceRenderEngine {
             renderSeed: snapshot.renderSeed,
             paper: snapshot.paper,
             ink: snapshot.ink,
-            fontScheme: snapshot.fontScheme
+            fontScheme: snapshot.fontScheme,
+            decorations: snapshot.decorations
         )
         return try DocumentRenderEngine.renderA4PDF(snapshot: unifiedSnapshot)
     }
@@ -370,6 +374,13 @@ enum CorrespondenceRenderEngine {
         }
         UIGraphicsPopContext()
 
+        StickerRenderer.drawDecorations(
+            snapshot.decorations,
+            pageIndex: 0,
+            in: context,
+            canvasRect: rect
+        )
+
         context.restoreGState()
     }
 
@@ -519,6 +530,13 @@ enum CorrespondenceRenderEngine {
             attr.draw(in: CGRect(x: rightLeftX + 2, y: y, width: rightWidth - 4, height: 22))
         }
         UIGraphicsPopContext()
+
+        StickerRenderer.drawDecorations(
+            snapshot.decorations,
+            pageIndex: 1,
+            in: context,
+            canvasRect: rect
+        )
 
         context.restoreGState()
     }

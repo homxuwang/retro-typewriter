@@ -251,7 +251,10 @@ struct PostcardPreviewView: View {
             ink: catalog.ink(id: document.inkID),
             fontScheme: catalog.fontScheme(id: document.fontID),
             stamp: catalog.stamp(id: meta?.stampID ?? "stamp_botanical_fern"),
-            postmark: catalog.postmark(id: meta?.postmarkID ?? "postmark_circle_waves")
+            postmark: catalog.postmark(id: meta?.postmarkID ?? "postmark_circle_waves"),
+            decorations: (document.decorations ?? [])
+                .sorted(by: { $0.zIndex < $1.zIndex })
+                .map { DecorationPlacementSnapshot(placement: $0) }
         )
     }
 }

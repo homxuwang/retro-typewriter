@@ -13,6 +13,7 @@ final class ThemeCatalog: Sendable {
     let waxSeals: [WaxSealManifest]
     let stamps: [StampManifest]
     let postmarks: [PostmarkManifest]
+    let stickers: [StickerManifest]
     let letterTemplates: [LetterTemplateManifest]
     let postcardTemplates: [PostcardTemplateManifest]
 
@@ -65,6 +66,12 @@ final class ThemeCatalog: Sendable {
             in: bundle,
             fallback: [Self.fallbackCirclePostmark]
         )
+        self.stickers = Self.loadManifest(
+            named: "stickers",
+            subdirectories: ["Themes"],
+            in: bundle,
+            fallback: [Self.fallbackCreamTapeSticker]
+        )
         self.letterTemplates = Self.loadManifest(
             named: "letter_templates",
             subdirectories: ["Templates"],
@@ -109,6 +116,10 @@ final class ThemeCatalog: Sendable {
 
     func postmark(id: String) -> PostmarkManifest {
         postmarks.first(where: { $0.id == id }) ?? postmarks[0]
+    }
+
+    func sticker(id: String) -> StickerManifest {
+        stickers.first(where: { $0.id == id }) ?? stickers[0]
     }
 
     func letterTemplate(id: String) -> LetterTemplateManifest {
@@ -359,5 +370,22 @@ final class ThemeCatalog: Sendable {
         captionColorHex: "#302D29",
         accentBorderHex: "#DFD4C1",
         defaultFilterID: "warm_film"
+    )
+
+    private static let fallbackCreamTapeSticker = StickerManifest(
+        id: "sticker_tape_cream",
+        type: .sticker,
+        localizedNameKey: "theme.sticker.tape_cream",
+        version: "1.0.0",
+        author: "Retro Typewriter Studio",
+        license: "Original",
+        isFree: true,
+        isPro: false,
+        minSchemaVersion: 1,
+        artwork: .tapeCream,
+        primaryHex: "#E8DCC4",
+        accentHex: "#CBB99B",
+        baseWidth: 82.0,
+        baseHeight: 28.0
     )
 }

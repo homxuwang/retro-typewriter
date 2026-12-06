@@ -10,8 +10,13 @@ final class AppEnvironment {
     let fileStorage: FileStorageService
     let documentRepository: DocumentRepositoryProtocol
     let typewriterEngine: TypewriterEngine
+    let entitlementService: EntitlementServiceProtocol
 
-    init(inMemory: Bool = false, fileStorage: FileStorageService = .shared) {
+    init(
+        inMemory: Bool = false,
+        fileStorage: FileStorageService = .shared,
+        entitlementService: EntitlementServiceProtocol? = nil
+    ) {
         self.fileStorage = fileStorage
         do {
             self.modelContainer = try PersistenceController.makeContainer(inMemory: inMemory)
@@ -24,6 +29,7 @@ final class AppEnvironment {
             fileStorage: fileStorage
         )
         self.typewriterEngine = TypewriterEngine(themeCatalog: .shared)
+        self.entitlementService = entitlementService ?? FreeMVPStoreEntitlementService()
     }
 
     func makeEditorViewModel(

@@ -11,6 +11,7 @@ struct HomeDeskView: View {
 
     @State private var showingMoodPicker = false
     @State private var showingLetterTemplatePicker = false
+    @State private var showingTypewriterPicker = false
     @State private var selectedJournalForDetail: Document?
     @State private var selectedLetterForPreview: Document?
     @State private var selectedPostcardForPreview: Document?
@@ -63,6 +64,17 @@ struct HomeDeskView: View {
                     if let doc = viewModel.createLetter(from: template) {
                         router.presentEditor(for: doc)
                     }
+                }
+            }
+            .sheet(isPresented: $showingTypewriterPicker) {
+                TypewriterPickerSheet(
+                    selectedTypewriterID: viewModel.selectedTypewriter.id,
+                    soundEngine: environment.typewriterEngine.soundEngine,
+                    hapticEngine: environment.typewriterEngine.hapticEngine
+                ) { chosen in
+                    viewModel.selectTypewriter(chosen)
+                    environment.typewriterEngine.applyTypewriterTheme(chosen)
+                    router.notifyDataChanged()
                 }
             }
             .sheet(isPresented: $showingMoodPicker) {
@@ -167,10 +179,21 @@ struct HomeDeskView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text(LocalizedStringKey(viewModel.selectedTypewriter.localizedNameKey))
-                            .font(DesignTokens.Typography.monoCaption)
-                            .tracking(1.1)
-                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                        Button {
+                            showingTypewriterPicker = true
+                        } label: {
+                            HStack(spacing: 5) {
+                                Text(LocalizedStringKey(viewModel.selectedTypewriter.localizedNameKey))
+                                    .font(DesignTokens.Typography.monoCaption)
+                                    .tracking(1.1)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.system(size: 9, weight: .semibold))
+                            }
+                            .foregroundStyle(DesignTokens.Colors.warmBrown)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("typewriter.picker.title"))
+
                         Spacer()
                         Circle()
                             .fill(DesignTokens.Colors.sageAccent)

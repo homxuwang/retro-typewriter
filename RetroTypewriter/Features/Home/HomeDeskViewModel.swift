@@ -70,6 +70,14 @@ final class HomeDeskViewModel {
         currentPrompt = WritingPromptLibrary.nextPrompt(after: currentPrompt)
     }
 
+    func selectTypewriter(_ typewriter: TypewriterThemeManifest) {
+        selectedTypewriter = typewriter
+        if let settings = try? repository.fetchOrCreateSettings() {
+            settings.selectedTypewriterID = typewriter.id
+            try? repository.save()
+        }
+    }
+
     func updateTodayMood(_ mood: MoodType?) {
         todayMood = mood
         let calendar = Calendar.current

@@ -46,6 +46,8 @@ targets:
         UIAppFonts:
           - CourierPrime-Regular.ttf
           - CourierPrime-Italic.ttf
+          - SpecialElite-Regular.ttf
+          - LXGWWenKaiLite-Regular.ttf
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UIApplicationSupportsIndirectInputEvents: true
