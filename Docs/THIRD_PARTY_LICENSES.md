@@ -19,10 +19,9 @@
 
 | 字体名称 | 拟定用途 | 来源 / 版权方 | 许可证 | 商业 App 嵌入 | 合规义务 | 当前状态 |
 |---|---|---|---|---|---|---|
-| **Courier Prime** | 作品正文：经典等宽打字机（拉丁） | Quote-Unquote Apps (`github.com/quoteunquoteapps/CourierPrime`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 已附带 `RetroTypewriter/Resources/Fonts/CourierPrime-OFL.txt` 并随 App 打包；不可单独转售字体文件。 | **已入库 (Phase 1)** |
-| **Special Elite** | 作品正文：做旧油墨打字机（拉丁） | Astigmatic / Google Fonts (`fonts.google.com/specimen/Special+Elite`) | **Apache License 2.0** | 允许 | 打包附带 Apache-2.0 许可证与 NOTICE（如有）。 | 候选待下载 (Phase 4) |
-| **Noto Serif SC**（Regular 单字重或子集） | 作品正文 / 文艺标题：中文字体（宋体书卷感） | Google / Adobe (`notofonts.github.io`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 打包附带 `OFL.txt` 版权声明。体积控制见 `DECISIONS.md`。 | 候选待下载 (Phase 4，Phase 1 先采用系统宋体/苹方级联) |
-| **LXGW WenKai / LXGW WenKai Lite（霞鹜文楷）** | 作品正文：文艺手写楷体中文方案 | LXGW (`github.com/lxgw/LxgwWenKai`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 打包附带 `OFL.txt` 版权声明；推荐采用 Lite 或 Regular 单字重控制安装包体积。 | 候选待下载 (Phase 4) |
+| **Courier Prime** | 作品正文：经典等宽打字机（拉丁） | Quote-Unquote Apps (`github.com/quoteunquoteapps/CourierPrime`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 已附带 `RetroTypewriter/Resources/Fonts/CourierPrime-OFL.txt` 并随 App 打包；App 内致谢页完整展示。 | **已入库 (Phase 1)** |
+| **Special Elite** | 作品正文：复古铅印打字机（拉丁） | Astigmatic / Google Fonts (`github.com/google/fonts/tree/main/apache/specialelite`) | **Apache License 2.0** | 允许 | 已附带 `RetroTypewriter/Resources/Fonts/SpecialElite-Apache-2.0.txt` 并随 App 打包；App 内致谢页完整展示。 | **已入库 (Phase 4)** |
+| **LXGW WenKai Lite（霞鹜文楷轻便版）** | 作品正文：文艺书信手写楷体中文方案 | LXGW (`github.com/lxgw/LxgwWenKai-Lite`) | **SIL Open Font License 1.1 (OFL-1.1)** | 允许 | 已附带 `RetroTypewriter/Resources/Fonts/LXGWWenKaiLite-OFL.txt` 并随 App 打包；采用 Lite 单字重控制体积（~13.9 MB）。 | **已入库 (Phase 4)** |
 | **Apple 系统字体**（New York `.serif`、SF Pro、PingFang SC、Songti SC、Courier New） | UI 标题/正文与系统级 CJK/生僻字兜底回退 | Apple Inc. (iOS SDK 内置) | Apple iOS SDK 许可 | 允许（系统调用，不可提取外发） | 仅在 iOS 运行时调用，不复制字体文件入仓。 | **已启用 (Phase 1)** |
 
 ---
@@ -38,24 +37,28 @@
 
 ---
 
-## 4. 音效与视觉素材清单（Phase 1 更新）
+## 4. 音效与视觉素材清单（Phase 4 更新）
 
 | 资源 ID | 类型 | 文件路径 | 来源与作者 | 许可证 / 购买凭证 | 商业用途确认 | 引入阶段 |
 |---|---|---|---|---|---|---|
-| `sound_classic_mechanical` (内置物理建模基线) | 程序合成 PCM 音频 | `RetroTypewriter/Engines/SoundEngine/MechanicalSoundSynthesizer.swift` | 项目原创代码合成 | 原创自有 | 允许（后续可将真实录音 `key_01..06.caf` 等直接放入 `Resources/Sounds/` 无缝替换） | **已实现 (Phase 1)** |
+| `sound_classic_mechanical` (内置物理建模基线 + 3 机型变调) | 程序合成 PCM 音频 | `RetroTypewriter/Engines/SoundEngine/MechanicalSoundSynthesizer.swift` & `SoundEngine.swift` | 项目原创代码合成 | 原创自有 | 允许（后续可将真实录音 `key_01..06.caf` 等放入 `Resources/Sounds/` 无缝替换） | **已实现 (Phase 1 / 4)** |
 | `CourierPrime-Regular.ttf` / `CourierPrime-Italic.ttf` | TrueType 字体 | `RetroTypewriter/Resources/Fonts/` | Quote-Unquote Apps | SIL OFL 1.1（附 `CourierPrime-OFL.txt`） | 允许 | **已入库 (Phase 1)** |
-| *(待替换)* `sfx_classic_key_01..06` 等真实录音包 | 音频 (WAV/CAF) | `RetroTypewriter/Resources/Sounds/` | 待自录或采购 CC0 / 商业免版税真实机械录音包 | 待登记 | 待核查 | Phase 1 终验 / Phase 4 |
-| *(待制作)* `art_mood_*`, `art_weather_*`, `art_stamp_*`, `art_seal_*`, `art_sticker_*` | 矢量/插画 | `RetroTypewriter/Resources/Assets.xcassets/` | 100% 原创定制（SVG/PDF/PNG） | 自有版权 | 原创 | Phase 2 – 4 |
+| `SpecialElite-Regular.ttf` | TrueType 字体 | `RetroTypewriter/Resources/Fonts/` | Astigmatic (Google Fonts) | Apache-2.0（附 `SpecialElite-Apache-2.0.txt`） | 允许 | **已入库 (Phase 4)** |
+| `LXGWWenKaiLite-Regular.ttf` | TrueType 字体 | `RetroTypewriter/Resources/Fonts/` | LXGW (`github.com/lxgw/LxgwWenKai-Lite`) | SIL OFL 1.1（附 `LXGWWenKaiLite-OFL.txt`） | 允许 | **已入库 (Phase 4)** |
+| `art_mood_*` (8) / `art_weather_*` (5) | 原创矢量绘制 | `RetroTypewriter/Core/DesignSystem/VintageArtworkViews.swift` | 项目 100% 原创 | 自有版权 | 允许 | **已实现 (Phase 2)** |
+| `art_stamp_*` (6) / `art_seal_*` (3) / `art_postmark_*` (3) / `art_envelope_*` (4) | 原创 Core Graphics 矢量 | `RetroTypewriter/Core/DesignSystem/StationeryArtworkViews.swift` | 项目 100% 原创 | 自有版权 | 允许 | **已实现 (Phase 3)** |
+| `sticker_*` (12 款手帐装饰贴纸) | 原创 Core Graphics 矢量 | `RetroTypewriter/Core/DesignSystem/StickerArtworkViews.swift` & `Resources/Themes/stickers.json` | 项目 100% 原创 | 自有版权 | 允许 | **已实现 (Phase 4)** |
+| *(可选增强)* `sfx_classic_key_01..06` 等真实录音包 | 音频 (WAV/CAF) | `RetroTypewriter/Resources/Sounds/` | 后续可自录或采购 CC0 / 商业免版税录音 | 待登记 | 待核查 | 可选（Phase 5/6） |
 
 ---
 
 ## 5. 第三方代码依赖清单
 
-- **MVP 策略**：尽量零第三方 Swift Package 运行时依赖，完全基于 Apple 官方框架（SwiftUI、UIKit、SwiftData、AVFoundation、Core Haptics、Core Graphics、Core Text、PhotosUI、StoreKit 2）。
+- **MVP 策略**：零第三方 Swift Package 运行时依赖，完全基于 Apple 官方框架（SwiftUI、UIKit、SwiftData、AVFoundation、Core Haptics、Core Graphics、Core Text、CoreImage、PhotosUI、StoreKit 2 边界）。
 - **构建工具（开发期，不进入 App 二进制）**：
-  - 推荐使用 **XcodeGen**（MIT License）管理 `project.yml`，生成 `.xcodeproj`，避免个人协作中工程文件冲突；若开发者偏好纯 Xcode 手动管理工程，亦可无缝切换。
+  - 使用 **XcodeGen**（MIT License）管理 `project.yml`，生成 `.xcodeproj`。
 
 ---
 
 ## 6. App 内归属展示要求
-- 在 `Settings → Acknowledgements / 开源与素材许可` 页面中，必须动态读取并完整展示所有已合入的 SIL OFL 1.1、Apache 2.0、MIT 与 CC-BY（如有）许可证全文及版权声明。
+- 已在 `Settings → Open Source Font Licenses / 开源字体致谢与许可证`（`RetroTypewriter/Features/Settings/SettingsView.swift` 的 `AcknowledgementsView`）中动态读取并展示全部 3 份随包分发的开源字体许可证全文（`CourierPrime-OFL.txt`、`SpecialElite-Apache-2.0.txt`、`LXGWWenKaiLite-OFL.txt`）。

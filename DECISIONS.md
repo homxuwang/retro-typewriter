@@ -88,3 +88,16 @@
 - **日期**：2026-12-06 | **状态**：已采纳（Phase 3 实装）
 - **决策**：沙箱中始终保存清晰原图（已剥离 GPS EXIF），`PostcardMetadata.filterID` 仅存储滤镜标识，预览与导出时按需经 `VintagePhotoFilter` 实时渲染。
 - **理由**：用户可无限次来回切换 5 种滤镜而不产生多次 JPEG 压缩画质劣化。
+
+## ADR-016：多声道打字音效经由 `AVAudioMixerNode` 汇流至 `AVAudioUnitTimePitch` 实现机型差异化音色
+- **日期**：2026-12-06 | **状态**：已采纳（Phase 4 实装）
+- **决策**：`TypewriterSoundEngine` 采用 `playerNodes[0..7] -> subMixerNode (AVAudioMixerNode) -> pitchNode (AVAudioUnitTimePitch) -> mainMixerNode` 拓扑，由机型 Manifest 的 `pitchShiftCents` 实时驱动音色特征（Classic Black `0¢`、Cream Ivory `+55¢`、Sage Green `-45¢`），并提供 `playAuditionSequence` 试听节奏。
+- **理由**：`AVAudioUnitTimePitch` 仅具备单输入总线，前置 `AVAudioMixerNode` 可确保全部 8 路并发声道永不断连，同时无需重复打包 3 套大体积音频即可提供清晰可辨的机型声学差异。
+
+## ADR-017：12 款手帐贴纸采用归一化 `[0, 1]` 坐标 + 共享 Core Graphics 管线，并解耦 StoreKit 2 权限边界
+- **日期**：2026-12-06 | **状态**：已采纳（Phase 4 实装）
+- **决策**：
+  1. 所有装饰贴纸持久化为归一化 `[0.06, 0.94]` 坐标（`DecorationPlacement`），相对基准画布宽度 `420pt` 等比缩放，编辑器交互层、只读详情页与离屏 PNG/JPEG/A4 PDF/明信片正反面共用 `StickerRenderer.drawDecorations`，实现 100% 位置一致且不拦截底层文字输入；
+  2. 新增 `EntitlementServiceProtocol` + `FreeMVPStoreEntitlementService` 隔离后续 StoreKit 2 内购扩展，并在协议层硬约束 `canEditExistingDocument` 恒为 `true`。
+- **理由**：彻底消除不同屏幕尺寸与导出画幅下的贴纸偏移，同时保障 Local-First 承诺与后续商业化零侵入扩展。
+

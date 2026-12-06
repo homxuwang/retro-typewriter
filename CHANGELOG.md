@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+### Phase 4 — 视觉素材、Studio 与体验优化 (2026-12-06)
+#### Added
+- 补齐全部 MVP 主题与字体资产：3 款打字机（`tw_classic_black`、`tw_cream_white`、`tw_sage_green`）、6 款纸张（新增泛黄羊皮纸与草本方格纸）、5 款油墨、3 套商业合规字体方案（入库 `SpecialElite-Regular.ttf` Apache-2.0 与 `LXGWWenKaiLite-Regular.ttf` SIL OFL 1.1 及完整许可证文本）。
+- 升级 `TypewriterSoundEngine` 引入 `AVAudioMixerNode -> AVAudioUnitTimePitch` 多声道变调拓扑与 `playAuditionSequence`，赋予 3 款机型独立机械音色与试听体验。
+- 新增 12 款原创 Core Graphics 复古手帐贴纸（`stickers.json` + `StickerArtworkViews.swift`）与归一化 `[0, 1]` 坐标交互装饰层（拖拽、缩放、旋转、删除，不阻塞打字），与只读详情页及离屏 PNG/JPEG/A4 PDF/明信片正反面导出 100% 共享渲染管线。
+- 扩展统一编辑器 `EditorSettingsSheet`（3 打字机 / 6 纸张 / 5 油墨 / 3 字体零丢字切换）与顶部贴纸抽屉入口，并在 `HomeDeskView` 增加打字机快速切换入口。
+- 新增 `TypewriterPickerSheet` 横向 2.5D 打字机陈列橱窗；将 `StudioRootView` 升级为完整文具素材库（含纸墨字体实时试写条）；新增完整分组式 `SettingsView` 与动态读取内置许可证文件的 `AcknowledgementsView`。
+- 新增 StoreKit 2 权限边界 `Services/PurchaseService/EntitlementService.swift`（MVP 默认全解锁，保证用户既有作品永不受限）。
+- 扩充 `Localizable.xcstrings` 至 308 条中英双语键值；新增 `Phase4AssetsAndDecorationsTests`（5 项单测），Xcode 16.4 CI（Run `#47692876016`）0 警告通过且全量 **28/28 单元测试通过**。
+#### Fixed
+- 修复多声道 `AVAudioPlayerNode` 池直接连接单输入 `AVAudioUnitTimePitch` 导致前 7 个音频节点断开的问题（经由 `AVAudioMixerNode` 汇流并增加多声道连击回归单测）。
+
 ### Phase 3 — 信件与明信片 + 完整导出系统 (2026-12-06)
 #### Added
 - 新增全配置化信件与明信片素材 Manifest：2 款信纸（纯棉信纸、复古航空信纸）、4 款信封、3 款火漆印章、6 款邮票、3 款动态日期邮戳、8 款信件模板、5 款明信片模板。

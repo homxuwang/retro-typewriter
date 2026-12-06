@@ -1,6 +1,6 @@
 # KNOWN_ISSUES.md — 已知问题、环境限制与待核查事项
 
-> 最后更新：2026-12-01（Phase 0）
+> 最后更新：2026-12-06（Phase 4）
 
 ---
 
@@ -8,8 +8,8 @@
 
 | ID | 级别 | 描述 | 影响范围 | 缓解 / 解决路径 |
 |---|---|---|---|---|
-| **KI-001** | 高（环境约束） | 当前云端沙箱为 Ubuntu 24.04 Linux，未安装 Xcode、Swift SDK 或 iOS Simulator，无法在当前容器本地执行 `xcodebuild` / XCTest / XCUITest。 | Phase 1 – Phase 5 的编译、运行与测试验证 | 已接入 GitHub Actions `macos-15` CI（Xcode 16.4）自动编译与跑测，Run `#46820009203` 已实测绿灯通过，并结合开发者本机 Mac + 真机进行体验与视觉验收。 |
-| **KI-006** | 已解决 | GitHub 账号邮箱验证完成，`git push` 403 限制已解除，Run `#46820009203` 已全绿通过。 | — | 已关闭（2026-12-01）。 |
+| **KI-001** | 高（环境约束） | 当前云端沙箱为 Ubuntu 24.04 Linux，未安装 Xcode、Swift SDK 或 iOS Simulator，无法在当前容器本地执行 `xcodebuild` / XCTest / XCUITest。 | Phase 1 – Phase 5 的编译、运行与测试验证 | 已接入 GitHub Actions `macos-15` CI（Xcode 16.4）自动编译与跑测，最新 Run `#47692876016` 零警告通过且 28/28 单测全绿，并结合开发者本机 Mac + 真机进行体验与视觉验收。 |
+| **KI-006** | 已解决 | GitHub 账号邮箱验证完成，`git push` 403 限制已解除，CI 流水线持续绿灯通过。 | — | 已关闭（2026-12-01）。 |
 
 ---
 
@@ -21,10 +21,11 @@
 
 ---
 
-## 3. 后续阶段素材前置依赖（Phase 1 – Phase 4 前置准备）
+## 3. 素材与后续可选增强项
 
-| ID | 级别 | 描述 | 阻塞阶段 | 建议方案 |
+| ID | 级别 | 描述 | 影响阶段 | 建议方案 |
 |---|---|---|---|---|
-| **KI-003** | 中 | 真实录制的机械打字机干声采样（`key_01..06.caf` 等）尚未入库；Phase 1 已内置 `MechanicalSoundSynthesizer` 物理建模 PCM 合成基线保证完整可听体验与零版权风险。 | Phase 1 音效终验 / Phase 4 | 只需将真实录音 `key_01..06.caf`、`space.caf`、`backspace.caf`、`carriage_return.caf`、`margin_bell.caf`、`platen_roll.caf`、`paper_eject.caf` 放入 `RetroTypewriter/Resources/Sounds/`，引擎会自动优先加载无需改代码。 |
-| **KI-004** | 低 | `Courier Prime` (SIL OFL 1.1) 已于 Phase 1 入库；其余 3 个字体（Special Elite、Noto Serif SC 精简版、LXGW WenKai Lite）计划于 Phase 4 入库（Phase 1 中文采用系统宋体/苹方级联回退）。 | Phase 4 | Phase 4 下载并登记许可证入库。 |
-| **KI-005** | 低 | 8 心情、5 天气、6 邮票、3 火漆纹章、3 动态邮戳均已于 Phase 2–3 通过原创矢量渲染完成；剩余 Phase 4 资产为 12 个装饰贴纸（连同 2 款新增纸张与 2 款新增打字机主题一并交付）。 | Phase 4 | Phase 4 按 `Docs/ASSET_MANIFEST.md` 统一复古手帐画风交付。 |
+| **KI-003** | 低（可选增强） | 真实录制的机械打字机干声采样（`key_01..06.caf` 等）尚未入库；当前 `MechanicalSoundSynthesizer` 物理建模 PCM 基线叠加 `AVAudioUnitTimePitch` 已支持 3 款机型差异化音色与低延迟并发播放，零版权风险。 | Phase 5 / Phase 6 可选升级 | 后续如需进一步提升拟真度，仅需将真实录音 `key_01..06.caf` 等放入 `RetroTypewriter/Resources/Sounds/`，引擎会自动优先加载无需改动代码。 |
+| **KI-004** | 已解决 | 3 套 MVP 字体方案均已商业合规入库：`CourierPrime-Regular/Italic.ttf` (SIL OFL 1.1)、`SpecialElite-Regular.ttf` (Apache-2.0)、`LXGWWenKaiLite-Regular.ttf` (SIL OFL 1.1)，并配置系统宋体/苹方级联防缺字，许可证文件已随 App 打包并在设置页致谢中动态展示。 | — | 已关闭（2026-12-06，Phase 4）。 |
+| **KI-005** | 已解决 | 全部 MVP 原创视觉资产（3 打字机、6 纸张、5 油墨、4 信封、3 火漆、6 邮票、3 动态邮戳、8 心情、5 天气、12 贴纸、8 信件模板、5 明信片模板）均已以原创矢量 + 配置驱动交付完毕。 | — | 已关闭（2026-12-06，Phase 4）。 |
+| **KI-007** | 低（提醒） | `LXGWWenKaiLite-Regular.ttf` 体积约 13.9 MB，符合 `DECISIONS.md` 约 15 MB 字体预算，App 整体包体保持轻量；若后续需要进一步压减首包体积，可在 Phase 5/6 对高频 6,763 汉字做子集化。 | Phase 5 / Phase 6 | 当前单字重 Lite 版兼顾简繁体覆盖与清晰度，建议真机实测确认效果后决定是否子集化。 |
