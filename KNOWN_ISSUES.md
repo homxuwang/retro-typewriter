@@ -1,6 +1,6 @@
 # KNOWN_ISSUES.md — 已知问题、环境限制与待核查事项
 
-> 最后更新：2026-12-06（Phase 4）
+> 最后更新：2026-12-06（Phase 5 — MVP v1.0.0 验收就绪）
 
 ---
 
@@ -8,7 +8,7 @@
 
 | ID | 级别 | 描述 | 影响范围 | 缓解 / 解决路径 |
 |---|---|---|---|---|
-| **KI-001** | 高（环境约束） | 当前云端沙箱为 Ubuntu 24.04 Linux，未安装 Xcode、Swift SDK 或 iOS Simulator，无法在当前容器本地执行 `xcodebuild` / XCTest / XCUITest。 | Phase 1 – Phase 5 的编译、运行与测试验证 | 已接入 GitHub Actions `macos-15` CI（Xcode 16.4）自动编译与跑测，最新 Run `#47692876016` 零警告通过且 28/28 单测全绿，并结合开发者本机 Mac + 真机进行体验与视觉验收。 |
+| **KI-001** | 高（环境约束） | 当前云端沙箱为 Ubuntu 24.04 Linux，未安装 Xcode、Swift SDK 或 iOS Simulator，无法在当前容器本地执行 `xcodebuild` / XCTest / XCUITest / Instruments。 | Phase 5 真机手感、Instruments 性能审计与 TestFlight 签名归档 | 已通过 GitHub Actions `macos-15` CI（Xcode 16.4，Run `#47709080647`）完成 0 警告 **33/33 单测 + 3/3 端到端 XCUITest + Release Generic iOS 编译**全绿验证；剩余真机 Instruments 审计与签名上传由开发者按 `Docs/APP_STORE_SUBMISSION.md` 在本机 Mac 完成。 |
 | **KI-006** | 已解决 | GitHub 账号邮箱验证完成，`git push` 403 限制已解除，CI 流水线持续绿灯通过。 | — | 已关闭（2026-12-01）。 |
 
 ---

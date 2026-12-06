@@ -6,6 +6,15 @@
 
 ## [Unreleased]
 
+### Phase 5 — MVP 验收与 App Store 上架准备 (v1.0.0, 2026-12-06)
+#### Added
+- 绘制并合入原创 `1024×1024` 不透明 RGB 复古打字机应用图标 `AppIcon-1024.png` 至 `AppIcon.appiconset`。
+- 新增 `InfoPlist.xcstrings` 实现应用显示名（`Retro Typewriter` / `复古打字机`）与系统相册写入权限提示的中英双语本地化，并将 `MARKETING_VERSION` 升级至 `1.0.0`。
+- 新增发布级回归与压力测试 `Tests/Phase5ReleaseReadinessTests.swift`（10,000 字多页 A4 PDF、500 篇文档库搜索筛选基准、Schema 迁移计划、`PrivacyInfo.xcprivacy` 零追踪零收集校验、随包开源许可证核查）。
+- 实现 3 条端到端 `UITests/RetroTypewriterUITests.swift`（配合 `--uitesting` 内存沙箱隔离与可访问性标识），在 iOS Simulator（iPhone SE 小屏）上完整验证冷启动引导、编辑器定制/贴纸/导出、4 Tab 导航、打字机橱窗与设置致谢页。
+- 升级 `.github/workflows/ios-ci.yml` 增加 XCUITest 与 `Release` 泛型 iOS 归档编译校验，Run `#47709080647` 达成 **0 警告、33/33 单元测试通过、3/3 端到端 UI 测试通过、Release 归档编译通过**。
+- 输出中英双语隐私政策 `Docs/PRIVACY_POLICY.md`、完整 App Store 上架与 TestFlight 手册 `Docs/APP_STORE_SUBMISSION.md`，并更新 `README.md`。
+
 ### Phase 4 — 视觉素材、Studio 与体验优化 (2026-12-06)
 #### Added
 - 补齐全部 MVP 主题与字体资产：3 款打字机（`tw_classic_black`、`tw_cream_white`、`tw_sage_green`）、6 款纸张（新增泛黄羊皮纸与草本方格纸）、5 款油墨、3 套商业合规字体方案（入库 `SpecialElite-Regular.ttf` Apache-2.0 与 `LXGWWenKaiLite-Regular.ttf` SIL OFL 1.1 及完整许可证文本）。

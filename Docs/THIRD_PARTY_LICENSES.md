@@ -48,6 +48,7 @@
 | `art_mood_*` (8) / `art_weather_*` (5) | 原创矢量绘制 | `RetroTypewriter/Core/DesignSystem/VintageArtworkViews.swift` | 项目 100% 原创 | 自有版权 | 允许 | **已实现 (Phase 2)** |
 | `art_stamp_*` (6) / `art_seal_*` (3) / `art_postmark_*` (3) / `art_envelope_*` (4) | 原创 Core Graphics 矢量 | `RetroTypewriter/Core/DesignSystem/StationeryArtworkViews.swift` | 项目 100% 原创 | 自有版权 | 允许 | **已实现 (Phase 3)** |
 | `sticker_*` (12 款手帐装饰贴纸) | 原创 Core Graphics 矢量 | `RetroTypewriter/Core/DesignSystem/StickerArtworkViews.swift` & `Resources/Themes/stickers.json` | 项目 100% 原创 | 自有版权 | 允许 | **已实现 (Phase 4)** |
+| `AppIcon-1024.png` (1024×1024 RGB 图标) | 应用图标 PNG | `RetroTypewriter/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` | 项目原创设计（无品牌商标/文字） | 原创自有 | 允许 | **已入库 (Phase 5)** |
 | *(可选增强)* `sfx_classic_key_01..06` 等真实录音包 | 音频 (WAV/CAF) | `RetroTypewriter/Resources/Sounds/` | 后续可自录或采购 CC0 / 商业免版税录音 | 待登记 | 待核查 | 可选（Phase 5/6） |
 
 ---

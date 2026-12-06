@@ -101,3 +101,11 @@
   2. 新增 `EntitlementServiceProtocol` + `FreeMVPStoreEntitlementService` 隔离后续 StoreKit 2 内购扩展，并在协议层硬约束 `canEditExistingDocument` 恒为 `true`。
 - **理由**：彻底消除不同屏幕尺寸与导出画幅下的贴纸偏移，同时保障 Local-First 承诺与后续商业化零侵入扩展。
 
+## ADR-018：UI 自动化测试采用 `--uitesting` 内存隔离与 Release 归档编译双重 CI 门禁
+- **日期**：2026-12-06 | **状态**：已采纳（Phase 5 实装）
+- **决策**：
+  1. `RetroTypewriterApp` 检测 `--uitesting` 启动参数时自动启用内存 `ModelContainer` 并支持 `--skip-onboarding`，确保 XCUITest 100% 可重复、零污染本地数据；
+  2. GitHub Actions `macos-15` 流水线统一校验三项门槛：全量 XCTest（33 项）+ 全量 XCUITest（3 条核心用户路径）+ `Release` 泛型 iOS（`generic/platform=iOS`）编译归档就绪检查。
+- **理由**：在不具备本机自动签名的 CI 环境中，最大化提前暴露 Release 优化编译、Asset Catalog 打包与 UI 回归问题，保障 TestFlight 归档一次成功。
+
+
