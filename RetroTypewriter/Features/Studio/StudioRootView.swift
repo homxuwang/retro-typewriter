@@ -400,7 +400,7 @@ struct StudioRootView: View {
                         VStack(spacing: 6) {
                             VintageEnvelopeView(
                                 envelope: env,
-                                waxSeal: nil,
+                                waxSeal: catalog.waxSeal(id: "seal_burgundy_rose"),
                                 stamp: nil,
                                 recipient: "",
                                 isSealed: false
