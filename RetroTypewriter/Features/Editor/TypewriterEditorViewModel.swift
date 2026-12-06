@@ -11,7 +11,16 @@ final class TypewriterEditorViewModel {
     private(set) var currentDocument: Document
     var titleText: String
     var bodyText: String
+    var documentDate: Date
+    var isFavorite: Bool
     private(set) var savedDocuments: [Document] = []
+
+    // Journal Metadata State (populated when documentType == .journal)
+    var mood: MoodType?
+    var weather: WeatherType?
+    var tags: [String]
+    var promptID: String?
+    private(set) var attachments: [DocumentAttachment]
 
     // Active Theme & Feel Configuration
     private(set) var activeTypewriter: TypewriterThemeManifest
@@ -27,6 +36,7 @@ final class TypewriterEditorViewModel {
 
     // Export State
     var exportedOutput: RenderedPNGOutput?
+    var exportedPDFOutput: RenderedPDFOutput?
     var exportErrorMessage: String?
     var photoSaveFeedbackMessage: String?
     var isExporting: Bool = false
@@ -35,6 +45,7 @@ final class TypewriterEditorViewModel {
     let engine: TypewriterEngine
     let textController = TypewriterTextController()
     let configuration: DocumentEditingConfiguration
+    let fileStorage: FileStorageService
 
     private let repository: DocumentRepositoryProtocol
     private let settings: UserSettings
@@ -43,10 +54,13 @@ final class TypewriterEditorViewModel {
     init(
         repository: DocumentRepositoryProtocol,
         engine: TypewriterEngine,
+        fileStorage: FileStorageService = .shared,
+        document: Document? = nil,
         configuration: DocumentEditingConfiguration = .standard
     ) {
         self.repository = repository
         self.engine = engine
+        self.fileStorage = fileStorage
         self.configuration = configuration
 
         let loadedSettings: UserSettings
@@ -58,7 +72,9 @@ final class TypewriterEditorViewModel {
         self.settings = loadedSettings
 
         let initialDoc: Document
-        if let existing = try? repository.fetchMostRecentDocument() {
+        if let provided = document {
+            initialDoc = provided
+        } else if let existing = try? repository.fetchMostRecentDocument() {
             initialDoc = existing
         } else if let created = try? repository.createDocument(
             type: configuration.documentType,
@@ -72,9 +88,20 @@ final class TypewriterEditorViewModel {
             initialDoc = Document(documentType: configuration.documentType)
         }
 
+        if initialDoc.documentType == .journal && initialDoc.journalMetadata == nil {
+            initialDoc.journalMetadata = JournalMetadata(documentID: initialDoc.id, document: initialDoc)
+        }
+
         self.currentDocument = initialDoc
         self.titleText = initialDoc.title
         self.bodyText = initialDoc.bodyText
+        self.documentDate = initialDoc.documentDate
+        self.isFavorite = initialDoc.isFavorite
+        self.mood = initialDoc.journalMetadata?.mood
+        self.weather = initialDoc.journalMetadata?.weather
+        self.tags = initialDoc.journalMetadata?.tags ?? []
+        self.promptID = initialDoc.journalMetadata?.promptID
+        self.attachments = (initialDoc.attachments ?? []).sorted(by: { $0.sortOrder < $1.sortOrder })
 
         let catalog = engine.themeCatalog
         self.activeTypewriter = catalog.typewriter(id: initialDoc.typewriterID)
@@ -106,6 +133,15 @@ final class TypewriterEditorViewModel {
 
     var availableInks: [InkThemeManifest] {
         engine.themeCatalog.inks
+    }
+
+    var isJournalDocument: Bool {
+        currentDocument.documentType == .journal
+    }
+
+    var activePrompt: WritingPrompt? {
+        guard let promptID else { return nil }
+        return WritingPromptLibrary.prompt(byID: promptID)
     }
 
     var wordOrCharacterCount: Int {
@@ -147,6 +183,80 @@ final class TypewriterEditorViewModel {
         keyboardMode = .system
         settings.keyboardMode = .system
         autoSaveCoordinator.saveImmediately()
+    }
+
+    // MARK: - Journal Metadata & Photos
+
+    func setDocumentDate(_ date: Date) {
+        documentDate = date
+        currentDocument.documentDate = date
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func toggleFavorite() {
+        isFavorite.toggle()
+        currentDocument.isFavorite = isFavorite
+        currentDocument.updatedAt = Date()
+        engine.hapticEngine.play(.keyStrike)
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func setMood(_ newMood: MoodType?) {
+        mood = newMood
+        ensureJournalMetadata().mood = newMood
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func setWeather(_ newWeather: WeatherType?) {
+        weather = newWeather
+        ensureJournalMetadata().weather = newWeather
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func addTag(_ rawTag: String) {
+        let normalized = rawTag
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "#", with: "")
+        guard !normalized.isEmpty else { return }
+        if !tags.contains(where: { $0.caseInsensitiveCompare(normalized) == .orderedSame }) {
+            tags.append(normalized)
+            ensureJournalMetadata().tags = tags
+            currentDocument.updatedAt = Date()
+            autoSaveCoordinator.saveImmediately()
+        }
+    }
+
+    func removeTag(_ tag: String) {
+        tags.removeAll(where: { $0 == tag })
+        ensureJournalMetadata().tags = tags
+        currentDocument.updatedAt = Date()
+        autoSaveCoordinator.saveImmediately()
+    }
+
+    func addPhoto(imageData: Data) {
+        do {
+            let added = try repository.addPhotoAttachment(imageData: imageData, to: currentDocument)
+            attachments.append(added)
+            engine.hapticEngine.play(.completion)
+        } catch {
+            exportErrorMessage = error.localizedDescription
+        }
+    }
+
+    func removePhoto(_ attachment: DocumentAttachment) {
+        do {
+            try repository.removeAttachment(attachment, from: currentDocument)
+            attachments.removeAll(where: { $0.id == attachment.id })
+        } catch {
+            exportErrorMessage = error.localizedDescription
+        }
+    }
+
+    func thumbnailImage(for attachment: DocumentAttachment) -> UIImage? {
+        fileStorage.loadThumbnail(relativePath: attachment.localFilePath)
     }
 
     // MARK: - Theme & Settings Changes (Zero Text Loss)
@@ -244,29 +354,37 @@ final class TypewriterEditorViewModel {
         savedDocuments = (try? repository.fetchAllDocuments()) ?? []
     }
 
-    // MARK: - Offscreen PNG Export
+    // MARK: - Offscreen PNG & PDF Export
 
-    func preparePNGExport() {
+    func prepareExports() {
         autoSaveCoordinator.saveImmediately()
         isExporting = true
         exportErrorMessage = nil
         photoSaveFeedbackMessage = nil
 
+        let moodText = mood.map { String(localized: String.LocalizationValue($0.localizationKey)) }
+        let weatherText = weather.map { String(localized: String.LocalizationValue($0.localizationKey)) }
+
         let snapshot = ExportRenderSnapshot(
             title: titleText,
             bodyText: bodyText,
-            documentDate: currentDocument.documentDate,
+            documentDate: documentDate,
             renderSeed: currentDocument.unsignedRenderSeed,
             paper: activePaper,
             ink: activeInk,
-            fontScheme: activeFont
+            fontScheme: activeFont,
+            moodLabel: moodText,
+            weatherLabel: weatherText,
+            tags: tags
         )
 
         Task.detached(priority: .userInitiated) {
             do {
-                let output = try DocumentRenderEngine.renderOriginalRatioPNG(snapshot: snapshot)
+                let png = try DocumentRenderEngine.renderOriginalRatioPNG(snapshot: snapshot)
+                let pdf = try DocumentRenderEngine.renderA4PDF(snapshot: snapshot)
                 await MainActor.run {
-                    self.exportedOutput = output
+                    self.exportedOutput = png
+                    self.exportedPDFOutput = pdf
                     self.isExporting = false
                 }
             } catch {
@@ -276,6 +394,10 @@ final class TypewriterEditorViewModel {
                 }
             }
         }
+    }
+
+    func preparePNGExport() {
+        prepareExports()
     }
 
     func saveExportedPNGToPhotos() {
@@ -306,10 +428,26 @@ final class TypewriterEditorViewModel {
 
     // MARK: - Private Helpers
 
+    private func ensureJournalMetadata() -> JournalMetadata {
+        if let existing = currentDocument.journalMetadata {
+            return existing
+        }
+        let created = JournalMetadata(documentID: currentDocument.id, document: currentDocument)
+        currentDocument.journalMetadata = created
+        return created
+    }
+
     private func loadDocument(_ document: Document, playLoadAnimation: Bool, reduceMotion: Bool) {
         currentDocument = document
         titleText = document.title
         bodyText = document.bodyText
+        documentDate = document.documentDate
+        isFavorite = document.isFavorite
+        mood = document.journalMetadata?.mood
+        weather = document.journalMetadata?.weather
+        tags = document.journalMetadata?.tags ?? []
+        promptID = document.journalMetadata?.promptID
+        attachments = (document.attachments ?? []).sorted(by: { $0.sortOrder < $1.sortOrder })
 
         let catalog = engine.themeCatalog
         activeTypewriter = catalog.typewriter(id: document.typewriterID)
@@ -325,10 +463,19 @@ final class TypewriterEditorViewModel {
     private func persistCurrentDocument() throws {
         currentDocument.title = titleText
         currentDocument.bodyText = bodyText
+        currentDocument.documentDate = documentDate
+        currentDocument.isFavorite = isFavorite
         currentDocument.paperID = activePaper.id
         currentDocument.inkID = activeInk.id
         currentDocument.typewriterID = activeTypewriter.id
         currentDocument.fontID = activeFont.id
+        if currentDocument.documentType == .journal {
+            let meta = ensureJournalMetadata()
+            meta.mood = mood
+            meta.weather = weather
+            meta.tags = tags
+            meta.promptID = promptID
+        }
         currentDocument.updatedAt = Date()
         try repository.save()
     }

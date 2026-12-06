@@ -23,4 +23,27 @@ final class DocumentRenderEngineTests: XCTestCase {
         XCTAssertEqual(first.pixelSize, second.pixelSize)
         XCTAssertEqual(first.pngData.count, second.pngData.count)
     }
+
+    func testMultiPageA4PDFExportPreservesLongBilingualText() throws {
+        let catalog = ThemeCatalog.shared
+        let longText = String(repeating: "Quiet rain against the glass. 窗外细雨绵绵，记下慢生活的一页。\n", count: 80)
+        let snapshot = ExportRenderSnapshot(
+            title: "Long Journal Entry",
+            bodyText: longText,
+            documentDate: Date(timeIntervalSince1970: 1_764_600_000),
+            renderSeed: 0x1234_5678_9ABC_DEF0,
+            paper: catalog.paper(id: "paper_ivory_plain"),
+            ink: catalog.ink(id: "ink_sepia_brown"),
+            fontScheme: catalog.fontScheme(id: "font_classic_typewriter"),
+            moodLabel: "Calm",
+            weatherLabel: "Rainy",
+            tags: ["SlowLiving", "Rain"]
+        )
+
+        let pdfOutput = try DocumentRenderEngine.renderA4PDF(snapshot: snapshot)
+        XCTAssertGreaterThanOrEqual(pdfOutput.pageCount, 2, "Long text should cleanly paginate across multiple A4 pages.")
+        XCTAssertGreaterThan(pdfOutput.pdfData.count, 5_000)
+        let header = String(data: pdfOutput.pdfData.prefix(5), encoding: .ascii)
+        XCTAssertEqual(header, "%PDF-")
+    }
 }

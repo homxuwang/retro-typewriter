@@ -11,6 +11,9 @@ struct ExportRenderSnapshot: Sendable {
     let paper: PaperThemeManifest
     let ink: InkThemeManifest
     let fontScheme: FontSchemeManifest
+    var moodLabel: String? = nil
+    var weatherLabel: String? = nil
+    var tags: [String] = []
 }
 
 struct RenderedPNGOutput: Sendable {
@@ -19,13 +22,21 @@ struct RenderedPNGOutput: Sendable {
     let pixelSize: CGSize
 }
 
+struct RenderedPDFOutput: Sendable {
+    let pdfData: Data
+    let pageCount: Int
+}
+
 enum DocumentRenderError: Error, LocalizedError {
     case failedToEncodePNG
+    case failedToRenderPDF
 
     var errorDescription: String? {
         switch self {
         case .failedToEncodePNG:
             return "Unable to encode exported image as PNG."
+        case .failedToRenderPDF:
+            return "Unable to generate PDF document."
         }
     }
 }
@@ -42,6 +53,9 @@ enum DocumentRenderEngine {
     static let topPadding: CGFloat = 42.0
     static let bottomPadding: CGFloat = 48.0
 
+    /// Standard A4 dimensions at 72 DPI (595.2 × 841.8 pt).
+    static let a4PageRect = CGRect(x: 0, y: 0, width: 595.2, height: 841.8)
+
     static func renderOriginalRatioPNG(
         snapshot: ExportRenderSnapshot,
         exportScale: CGFloat = 3.0
@@ -50,11 +64,8 @@ enum DocumentRenderEngine {
             let contentWidth = logicalPaperWidth - horizontalPadding * 2.0
             let lineHeightStep = FontSchemeResolver.lineHeightStep(for: snapshot.fontScheme, scale: 1.0)
 
-            let dateLineHeight: CGFloat = 22.0
-            let titleText = snapshot.title.trimmingCharacters(in: .whitespacesAndNewlines)
-            let hasTitle = !titleText.isEmpty
-            let titleBlockHeight: CGFloat = hasTitle ? 36.0 : 12.0
-            let bodyTopY = topPadding + dateLineHeight + titleBlockHeight
+            let headerBlock = computeHeaderMetrics(for: snapshot)
+            let bodyTopY = topPadding + headerBlock.totalHeight
 
             let bodyAttributed = InkRenderEngine.makeAttributedString(
                 text: snapshot.bodyText,
@@ -88,7 +99,6 @@ enum DocumentRenderEngine {
                 let cgContext = rendererContext.cgContext
                 let pageRect = CGRect(origin: .zero, size: logicalSize)
 
-                // Always render authentic daylight paper tone for exports (never darkened by UI Dark Mode).
                 PaperRenderer.drawPaperBackground(
                     in: cgContext,
                     rect: pageRect,
@@ -100,42 +110,14 @@ enum DocumentRenderEngine {
                     scale: 1.0
                 )
 
-                // Subtle editorial date stamp at top-right.
-                drawDateStamp(
-                    date: snapshot.documentDate,
+                drawEditorialHeader(
+                    snapshot: snapshot,
                     in: cgContext,
-                    rightX: logicalPaperWidth - horizontalPadding,
-                    topY: topPadding - 10,
-                    ink: snapshot.ink
+                    pageWidth: logicalPaperWidth,
+                    horizontalPadding: horizontalPadding,
+                    topY: topPadding
                 )
 
-                // Optional title rendered with deterministic ink.
-                if hasTitle {
-                    let titleFont = UIFont(
-                        descriptor: FontSchemeResolver.resolveFont(for: snapshot.fontScheme, scale: 1.15).fontDescriptor,
-                        size: CGFloat(snapshot.fontScheme.defaultPointSize) * 1.15
-                    )
-                    let titleAttr = NSAttributedString(
-                        string: titleText,
-                        attributes: [
-                            .font: titleFont,
-                            .foregroundColor: UIColor(hex: snapshot.ink.hexColor)
-                        ]
-                    )
-                    let titleLine = CTLineCreateWithAttributedString(titleAttr)
-                    InkRenderEngine.drawDeterministicLine(
-                        titleLine,
-                        in: cgContext,
-                        baselineOrigin: CGPoint(x: horizontalPadding, y: topPadding + dateLineHeight + 16),
-                        utf16LineStart: 0,
-                        sourceNSString: titleText as NSString,
-                        inkTheme: snapshot.ink,
-                        renderSeed: snapshot.renderSeed ^ 0x7171_4455,
-                        scale: 1.0
-                    )
-                }
-
-                // Body text laid out by Core Text and drawn line-by-line with deterministic ink.
                 if !snapshot.bodyText.isEmpty {
                     let textHeight = max(100, rawLogicalHeight - bodyTopY - bottomPadding + 16)
                     let ctPath = CGPath(
@@ -148,32 +130,16 @@ enum DocumentRenderEngine {
                         ctPath,
                         nil
                     )
-                    let lines = CTFrameGetLines(frame) as! [CTLine]
-                    var origins = [CGPoint](repeating: .zero, count: lines.count)
-                    CTFrameGetLineOrigins(frame, CFRange(location: 0, length: lines.count), &origins)
-
-                    let sourceNSString = snapshot.bodyText as NSString
-                    for index in 0..<lines.count {
-                        let line = lines[index]
-                        let lineRange = CTLineGetStringRange(line)
-                        // Convert Core Text Y-up origin inside textHeight box to UIKit Y-down coordinate.
-                        let baselineY = bodyTopY + (textHeight - origins[index].y)
-                        let baselineOrigin = CGPoint(
-                            x: horizontalPadding + origins[index].x,
-                            y: baselineY
-                        )
-
-                        InkRenderEngine.drawDeterministicLine(
-                            line,
-                            in: cgContext,
-                            baselineOrigin: baselineOrigin,
-                            utf16LineStart: lineRange.location,
-                            sourceNSString: sourceNSString,
-                            inkTheme: snapshot.ink,
-                            renderSeed: snapshot.renderSeed,
-                            scale: 1.0
-                        )
-                    }
+                    drawFrameLines(
+                        frame: frame,
+                        in: cgContext,
+                        originX: horizontalPadding,
+                        topY: bodyTopY,
+                        boxHeight: textHeight,
+                        sourceNSString: snapshot.bodyText as NSString,
+                        ink: snapshot.ink,
+                        renderSeed: snapshot.renderSeed
+                    )
                 }
             }
 
@@ -188,6 +154,238 @@ enum DocumentRenderEngine {
                     width: logicalSize.width * safeScale,
                     height: logicalSize.height * safeScale
                 )
+            )
+        }
+    }
+
+    /// Renders multi-page A4 PDF preserving paper background, deterministic ink, and zero text clipping.
+    static func renderA4PDF(snapshot: ExportRenderSnapshot) throws -> RenderedPDFOutput {
+        try autoreleasepool {
+            let pageRect = a4PageRect
+            let paddingX: CGFloat = 54.0
+            let paddingTop: CGFloat = 56.0
+            let paddingBottom: CGFloat = 58.0
+            let contentWidth = pageRect.width - paddingX * 2.0
+            let lineHeightStep = FontSchemeResolver.lineHeightStep(for: snapshot.fontScheme, scale: 1.0)
+            let headerMetrics = computeHeaderMetrics(for: snapshot)
+
+            let bodyAttributed = InkRenderEngine.makeAttributedString(
+                text: snapshot.bodyText,
+                fontScheme: snapshot.fontScheme,
+                inkTheme: snapshot.ink,
+                scale: 1.0
+            )
+            let framesetter = CTFramesetterCreateWithAttributedString(bodyAttributed)
+            let sourceNSString = snapshot.bodyText as NSString
+            let totalUTF16Length = bodyAttributed.length
+
+            let pdfMetaData: [String: Any] = [
+                kCGPDFContextCreator as String: "Retro Typewriter",
+                kCGPDFContextTitle as String: snapshot.title.isEmpty ? "Retro Typewriter Page" : snapshot.title
+            ]
+            let pdfFormat = UIGraphicsPDFRendererFormat()
+            pdfFormat.documentInfo = pdfMetaData
+
+            let pdfRenderer = UIGraphicsPDFRenderer(bounds: pageRect, format: pdfFormat)
+            var renderedPageCount = 0
+
+            let data = pdfRenderer.pdfData { pdfContext in
+                var currentLocation = 0
+                var pageIndex = 0
+
+                repeat {
+                    pdfContext.beginPage()
+                    renderedPageCount += 1
+                    let cgContext = pdfContext.cgContext
+                    let isFirstPage = (pageIndex == 0)
+                    let bodyTopY = isFirstPage ? (paddingTop + headerMetrics.totalHeight) : paddingTop
+                    let availableHeight = max(120, pageRect.height - bodyTopY - paddingBottom)
+
+                    PaperRenderer.drawPaperBackground(
+                        in: cgContext,
+                        rect: pageRect,
+                        paper: snapshot.paper,
+                        lineHeight: lineHeightStep,
+                        topInset: bodyTopY,
+                        leftMarginX: paddingX,
+                        useDarkDeskAdaptation: false,
+                        scale: 1.0
+                    )
+
+                    if isFirstPage {
+                        drawEditorialHeader(
+                            snapshot: snapshot,
+                            in: cgContext,
+                            pageWidth: pageRect.width,
+                            horizontalPadding: paddingX,
+                            topY: paddingTop
+                        )
+                    }
+
+                    if currentLocation < totalUTF16Length {
+                        let ctPath = CGPath(
+                            rect: CGRect(x: 0, y: 0, width: contentWidth, height: availableHeight),
+                            transform: nil
+                        )
+                        let frame = CTFramesetterCreateFrame(
+                            framesetter,
+                            CFRange(location: currentLocation, length: 0),
+                            ctPath,
+                            nil
+                        )
+                        drawFrameLines(
+                            frame: frame,
+                            in: cgContext,
+                            originX: paddingX,
+                            topY: bodyTopY,
+                            boxHeight: availableHeight,
+                            sourceNSString: sourceNSString,
+                            ink: snapshot.ink,
+                            renderSeed: snapshot.renderSeed
+                        )
+
+                        let visibleRange = CTFrameGetVisibleStringRange(frame)
+                        let advance = max(1, visibleRange.length)
+                        currentLocation += advance
+                    } else {
+                        currentLocation = totalUTF16Length
+                    }
+
+                    // Subtle footer page number for multi-page documents
+                    drawPageFooter(
+                        pageNumber: pageIndex + 1,
+                        in: cgContext,
+                        pageRect: pageRect,
+                        ink: snapshot.ink
+                    )
+
+                    pageIndex += 1
+                } while currentLocation < totalUTF16Length && pageIndex < 80
+            }
+
+            guard !data.isEmpty, renderedPageCount > 0 else {
+                throw DocumentRenderError.failedToRenderPDF
+            }
+
+            return RenderedPDFOutput(pdfData: data, pageCount: renderedPageCount)
+        }
+    }
+
+    // MARK: - Private Shared Drawing Helpers
+
+    private struct HeaderMetrics {
+        let hasTitle: Bool
+        let hasMetaRow: Bool
+        let totalHeight: CGFloat
+    }
+
+    private static func computeHeaderMetrics(for snapshot: ExportRenderSnapshot) -> HeaderMetrics {
+        let hasTitle = !snapshot.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasMeta = (snapshot.moodLabel != nil) || (snapshot.weatherLabel != nil) || !snapshot.tags.isEmpty
+        let dateHeight: CGFloat = 22.0
+        let titleHeight: CGFloat = hasTitle ? 34.0 : 8.0
+        let metaHeight: CGFloat = hasMeta ? 22.0 : 4.0
+        return HeaderMetrics(
+            hasTitle: hasTitle,
+            hasMetaRow: hasMeta,
+            totalHeight: dateHeight + titleHeight + metaHeight
+        )
+    }
+
+    private static func drawEditorialHeader(
+        snapshot: ExportRenderSnapshot,
+        in cgContext: CGContext,
+        pageWidth: CGFloat,
+        horizontalPadding: CGFloat,
+        topY: CGFloat
+    ) {
+        drawDateStamp(
+            date: snapshot.documentDate,
+            in: cgContext,
+            rightX: pageWidth - horizontalPadding,
+            topY: topY - 10,
+            ink: snapshot.ink
+        )
+
+        var cursorY = topY + 22.0
+        let titleText = snapshot.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !titleText.isEmpty {
+            let titleFont = UIFont(
+                descriptor: FontSchemeResolver.resolveFont(for: snapshot.fontScheme, scale: 1.15).fontDescriptor,
+                size: CGFloat(snapshot.fontScheme.defaultPointSize) * 1.15
+            )
+            let titleAttr = NSAttributedString(
+                string: titleText,
+                attributes: [
+                    .font: titleFont,
+                    .foregroundColor: UIColor(hex: snapshot.ink.hexColor)
+                ]
+            )
+            let titleLine = CTLineCreateWithAttributedString(titleAttr)
+            InkRenderEngine.drawDeterministicLine(
+                titleLine,
+                in: cgContext,
+                baselineOrigin: CGPoint(x: horizontalPadding, y: cursorY + 14),
+                utf16LineStart: 0,
+                sourceNSString: titleText as NSString,
+                inkTheme: snapshot.ink,
+                renderSeed: snapshot.renderSeed ^ 0x7171_4455,
+                scale: 1.0
+            )
+            cursorY += 32.0
+        }
+
+        // Optional journal mood / weather / tags metadata line
+        var metaParts: [String] = []
+        if let mood = snapshot.moodLabel, !mood.isEmpty { metaParts.append(mood) }
+        if let weather = snapshot.weatherLabel, !weather.isEmpty { metaParts.append(weather) }
+        if !snapshot.tags.isEmpty {
+            metaParts.append(snapshot.tags.map { "#\($0)" }.joined(separator: " "))
+        }
+        if !metaParts.isEmpty {
+            let metaString = metaParts.joined(separator: "  ·  ")
+            let metaFont = UIFont.monospacedSystemFont(ofSize: 10.5, weight: .regular)
+            let metaColor = UIColor(hex: snapshot.ink.hexColor).withAlphaComponent(0.62)
+            let metaAttr = NSAttributedString(
+                string: metaString,
+                attributes: [.font: metaFont, .foregroundColor: metaColor]
+            )
+            metaAttr.draw(at: CGPoint(x: horizontalPadding, y: cursorY))
+        }
+    }
+
+    private static func drawFrameLines(
+        frame: CTFrame,
+        in cgContext: CGContext,
+        originX: CGFloat,
+        topY: CGFloat,
+        boxHeight: CGFloat,
+        sourceNSString: NSString,
+        ink: InkThemeManifest,
+        renderSeed: UInt64
+    ) {
+        let lines = CTFrameGetLines(frame) as! [CTLine]
+        var origins = [CGPoint](repeating: .zero, count: lines.count)
+        CTFrameGetLineOrigins(frame, CFRange(location: 0, length: lines.count), &origins)
+
+        for index in 0..<lines.count {
+            let line = lines[index]
+            let lineRange = CTLineGetStringRange(line)
+            let baselineY = topY + (boxHeight - origins[index].y)
+            let baselineOrigin = CGPoint(
+                x: originX + origins[index].x,
+                y: baselineY
+            )
+
+            InkRenderEngine.drawDeterministicLine(
+                line,
+                in: cgContext,
+                baselineOrigin: baselineOrigin,
+                utf16LineStart: lineRange.location,
+                sourceNSString: sourceNSString,
+                inkTheme: ink,
+                renderSeed: renderSeed,
+                scale: 1.0
             )
         }
     }
@@ -212,5 +410,22 @@ enum DocumentRenderEngine {
         let size = attributed.size()
         let drawPoint = CGPoint(x: rightX - size.width, y: topY)
         attributed.draw(at: drawPoint)
+    }
+
+    private static func drawPageFooter(
+        pageNumber: Int,
+        in context: CGContext,
+        pageRect: CGRect,
+        ink: InkThemeManifest
+    ) {
+        let label = "— \(pageNumber) —"
+        let font = UIFont.monospacedSystemFont(ofSize: 9.5, weight: .regular)
+        let color = UIColor(hex: ink.hexColor).withAlphaComponent(0.45)
+        let attributed = NSAttributedString(
+            string: label,
+            attributes: [.font: font, .foregroundColor: color]
+        )
+        let size = attributed.size()
+        attributed.draw(at: CGPoint(x: (pageRect.width - size.width) * 0.5, y: pageRect.height - 32))
     }
 }

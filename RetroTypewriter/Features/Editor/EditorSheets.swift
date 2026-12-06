@@ -119,7 +119,6 @@ struct EditorSettingsSheet: View {
                 .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
 
             VStack(spacing: 0) {
-                // Keyboard mode picker
                 Picker("", selection: Binding(
                     get: { viewModel.keyboardMode },
                     set: { newMode in
@@ -203,6 +202,172 @@ struct EditorSettingsSheet: View {
                 RoundedRectangle(cornerRadius: DesignTokens.Radii.card, style: .continuous)
                     .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
             )
+        }
+    }
+}
+
+// MARK: - Journal Tags & Date Sheets
+
+struct JournalTagsEditorSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let tags: [String]
+    let onAddTag: (String) -> Void
+    let onRemoveTag: (String) -> Void
+
+    @State private var draftTag: String = ""
+
+    private let suggestedTags = ["SlowLiving", "Coffee", "Gratitude", "Travel", "Reading", "RainyDay"]
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                HStack(spacing: DesignTokens.Spacing.xs) {
+                    TextField(String(localized: "journal.tags.placeholder"), text: $draftTag)
+                        .textFieldStyle(.plain)
+                        .font(DesignTokens.Typography.uiBody)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignTokens.Radii.card)
+                                .fill(DesignTokens.Colors.surfaceElevated)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.card)
+                                        .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
+                                )
+                        )
+                        .onSubmit {
+                            commitTag()
+                        }
+
+                    Button {
+                        commitTag()
+                    } label: {
+                        Text("journal.tags.add")
+                            .font(DesignTokens.Typography.uiCallout.weight(.medium))
+                            .foregroundStyle(DesignTokens.Colors.paperIvory)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .background(
+                                RoundedRectangle(cornerRadius: DesignTokens.Radii.button)
+                                    .fill(DesignTokens.Colors.warmBrown)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if !tags.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: DesignTokens.Spacing.xs) {
+                            ForEach(tags, id: \.self) { tag in
+                                HStack(spacing: 4) {
+                                    Text("#\(tag)")
+                                        .font(DesignTokens.Typography.monoCaption)
+                                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                                    Button {
+                                        onRemoveTag(tag)
+                                    } label: {
+                                        Image(systemName: "xmark")
+                                            .font(.system(size: 10, weight: .semibold))
+                                            .foregroundStyle(DesignTokens.Colors.secondaryText)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(
+                                    Capsule()
+                                        .fill(DesignTokens.Colors.sageAccent.opacity(0.22))
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Text("journal.tags.suggestions")
+                    .font(DesignTokens.Typography.uiCaption)
+                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                    .padding(.top, 4)
+
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 95), spacing: 8)], spacing: 8) {
+                    ForEach(suggestedTags, id: \.self) { suggestion in
+                        Button {
+                            onAddTag(suggestion)
+                        } label: {
+                            Text("#\(suggestion)")
+                                .font(DesignTokens.Typography.monoCaption)
+                                .foregroundStyle(DesignTokens.Colors.warmBrown)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                                .background(
+                                    Capsule()
+                                        .fill(DesignTokens.Colors.surfaceElevated)
+                                        .overlay(
+                                            Capsule()
+                                                .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 0.8)
+                                        )
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                Spacer()
+            }
+            .padding(DesignTokens.Spacing.md)
+            .background(DesignTokens.Colors.deskBackground)
+            .navigationTitle(Text("journal.meta.tags"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(String(localized: "editor.action.done")) {
+                        dismiss()
+                    }
+                    .foregroundStyle(DesignTokens.Colors.warmBrown)
+                }
+            }
+        }
+    }
+
+    private func commitTag() {
+        guard !draftTag.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        onAddTag(draftTag)
+        draftTag = ""
+    }
+}
+
+struct JournalDatePickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var date: Date
+    let onChangeDate: (Date) -> Void
+
+    var body: some View {
+        NavigationStack {
+            VStack {
+                DatePicker(
+                    "",
+                    selection: $date,
+                    displayedComponents: [.date]
+                )
+                .datePickerStyle(.graphical)
+                .tint(DesignTokens.Colors.warmBrown)
+                .padding(DesignTokens.Spacing.md)
+                .onChange(of: date) { _, newValue in
+                    onChangeDate(newValue)
+                }
+
+                Spacer()
+            }
+            .background(DesignTokens.Colors.deskBackground)
+            .navigationTitle(Text("journal.meta.date"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(String(localized: "editor.action.done")) {
+                        dismiss()
+                    }
+                    .foregroundStyle(DesignTokens.Colors.warmBrown)
+                }
+            }
         }
     }
 }
@@ -312,7 +477,7 @@ struct SavedPagesSheet: View {
     }
 }
 
-// MARK: - Offscreen Export Preview Sheet
+// MARK: - Offscreen Export Preview Sheet (PNG & Multi-page A4 PDF)
 
 struct ExportablePNGTransfer: Transferable {
     let pngData: Data
@@ -325,13 +490,38 @@ struct ExportablePNGTransfer: Transferable {
     }
 }
 
+struct ExportablePDFTransfer: Transferable {
+    let pdfData: Data
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .pdf) { item in
+            item.pdfData
+        }
+        .suggestedFileName("RetroTypewriter.pdf")
+    }
+}
+
+private enum Phase2ExportFormat: String, CaseIterable {
+    case png
+    case a4PDF
+}
+
 struct ExportPreviewSheet: View {
     @Environment(\.dismiss) private var dismiss
     let viewModel: TypewriterEditorViewModel
+    @State private var selectedFormat: Phase2ExportFormat = .png
 
     var body: some View {
         NavigationStack {
             VStack(spacing: DesignTokens.Spacing.md) {
+                Picker("", selection: $selectedFormat) {
+                    Text("export.format.png").tag(Phase2ExportFormat.png)
+                    Text("export.format.pdf").tag(Phase2ExportFormat.a4PDF)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, DesignTokens.Spacing.md)
+                .padding(.top, DesignTokens.Spacing.xs)
+
                 if viewModel.isExporting {
                     Spacer()
                     ProgressView()
@@ -339,12 +529,21 @@ struct ExportPreviewSheet: View {
                     Spacer()
                 } else if let output = viewModel.exportedOutput {
                     ScrollView {
-                        Image(uiImage: output.image)
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
-                            .analogPaperShadow(lifted: true)
-                            .padding(DesignTokens.Spacing.lg)
+                        VStack(spacing: DesignTokens.Spacing.sm) {
+                            Image(uiImage: output.image)
+                                .resizable()
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.paper))
+                                .analogPaperShadow(lifted: true)
+                                .padding(.horizontal, DesignTokens.Spacing.lg)
+                                .padding(.top, DesignTokens.Spacing.xs)
+
+                            if selectedFormat == .a4PDF, let pdf = viewModel.exportedPDFOutput {
+                                Text("\(pdf.pageCount) A4 PDF")
+                                    .font(DesignTokens.Typography.monoCaption)
+                                    .foregroundStyle(DesignTokens.Colors.secondaryText)
+                            }
+                        }
                     }
 
                     if let feedback = viewModel.photoSaveFeedbackMessage {
@@ -353,45 +552,7 @@ struct ExportPreviewSheet: View {
                             .foregroundStyle(DesignTokens.Colors.warmBrown)
                     }
 
-                    HStack(spacing: DesignTokens.Spacing.sm) {
-                        Button {
-                            viewModel.saveExportedPNGToPhotos()
-                        } label: {
-                            Label(String(localized: "export.action.save_photos"), systemImage: "photo.badge.arrow.down")
-                                .font(DesignTokens.Typography.uiCallout.weight(.medium))
-                                .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .background(
-                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
-                                        .fill(DesignTokens.Colors.surfaceElevated)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
-                                                .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 1)
-                                        )
-                                )
-                        }
-                        .buttonStyle(.plain)
-
-                        let transferItem = ExportablePNGTransfer(pngData: output.pngData)
-                        ShareLink(
-                            item: transferItem,
-                            preview: SharePreview(
-                                viewModel.titleText.isEmpty ? "Retro Typewriter" : viewModel.titleText,
-                                image: Image(uiImage: output.image)
-                            )
-                        ) {
-                            Label(String(localized: "export.action.share"), systemImage: "square.and.arrow.up")
-                                .font(DesignTokens.Typography.uiCallout.weight(.medium))
-                                .foregroundStyle(DesignTokens.Colors.paperIvory)
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .background(
-                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
-                                        .fill(DesignTokens.Colors.warmBrown)
-                                )
-                        }
-                    }
-                    .padding(.horizontal, DesignTokens.Spacing.md)
-                    .padding(.bottom, DesignTokens.Spacing.md)
+                    actionBar(pngOutput: output, pdfOutput: viewModel.exportedPDFOutput)
                 } else if let errorMessage = viewModel.exportErrorMessage {
                     Spacer()
                     Text(errorMessage)
@@ -413,5 +574,65 @@ struct ExportPreviewSheet: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func actionBar(pngOutput: RenderedPNGOutput, pdfOutput: RenderedPDFOutput?) -> some View {
+        HStack(spacing: DesignTokens.Spacing.sm) {
+            if selectedFormat == .png {
+                Button {
+                    viewModel.saveExportedPNGToPhotos()
+                } label: {
+                    Label(String(localized: "export.action.save_photos"), systemImage: "photo.badge.arrow.down")
+                        .font(DesignTokens.Typography.uiCallout.weight(.medium))
+                        .foregroundStyle(DesignTokens.Colors.inkPrimaryUI)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
+                                .fill(DesignTokens.Colors.surfaceElevated)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
+                                        .stroke(DesignTokens.Colors.hairlineDivider, lineWidth: 1)
+                                )
+                        )
+                }
+                .buttonStyle(.plain)
+
+                ShareLink(
+                    item: ExportablePNGTransfer(pngData: pngOutput.pngData),
+                    preview: SharePreview(
+                        viewModel.titleText.isEmpty ? "Retro Typewriter" : viewModel.titleText,
+                        image: Image(uiImage: pngOutput.image)
+                    )
+                ) {
+                    Label(String(localized: "export.action.share"), systemImage: "square.and.arrow.up")
+                        .font(DesignTokens.Typography.uiCallout.weight(.medium))
+                        .foregroundStyle(DesignTokens.Colors.paperIvory)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
+                                .fill(DesignTokens.Colors.warmBrown)
+                        )
+                }
+            } else if let pdfOutput {
+                ShareLink(
+                    item: ExportablePDFTransfer(pdfData: pdfOutput.pdfData),
+                    preview: SharePreview(
+                        viewModel.titleText.isEmpty ? "Retro Typewriter PDF" : viewModel.titleText
+                    )
+                ) {
+                    Label(String(localized: "export.action.share_pdf"), systemImage: "doc.richtext")
+                        .font(DesignTokens.Typography.uiCallout.weight(.medium))
+                        .foregroundStyle(DesignTokens.Colors.paperIvory)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignTokens.Radii.button, style: .continuous)
+                                .fill(DesignTokens.Colors.warmBrown)
+                        )
+                }
+            }
+        }
+        .padding(.horizontal, DesignTokens.Spacing.md)
+        .padding(.bottom, DesignTokens.Spacing.md)
     }
 }

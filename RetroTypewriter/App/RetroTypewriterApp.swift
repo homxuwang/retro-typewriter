@@ -7,7 +7,7 @@ struct RetroTypewriterApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TypewriterEditorView(viewModel: environment.makeEditorViewModel())
+            MainShellView(environment: environment)
         }
         .modelContainer(environment.modelContainer)
     }

@@ -7,25 +7,50 @@ import SwiftData
 @Observable
 final class AppEnvironment {
     let modelContainer: ModelContainer
+    let fileStorage: FileStorageService
     let documentRepository: DocumentRepositoryProtocol
     let typewriterEngine: TypewriterEngine
 
-    init(inMemory: Bool = false) {
+    init(inMemory: Bool = false, fileStorage: FileStorageService = .shared) {
+        self.fileStorage = fileStorage
         do {
             self.modelContainer = try PersistenceController.makeContainer(inMemory: inMemory)
         } catch {
             // Fallback to in-memory store rather than crashing if disk permissions fail unexpectedly.
             self.modelContainer = try! PersistenceController.makeContainer(inMemory: true)
         }
-        self.documentRepository = SwiftDataDocumentRepository(modelContext: modelContainer.mainContext)
+        self.documentRepository = SwiftDataDocumentRepository(
+            modelContext: modelContainer.mainContext,
+            fileStorage: fileStorage
+        )
         self.typewriterEngine = TypewriterEngine(themeCatalog: .shared)
     }
 
-    func makeEditorViewModel(configuration: DocumentEditingConfiguration = .standard) -> TypewriterEditorViewModel {
+    func makeEditorViewModel(
+        for document: Document? = nil,
+        configuration: DocumentEditingConfiguration = .standard
+    ) -> TypewriterEditorViewModel {
         TypewriterEditorViewModel(
             repository: documentRepository,
             engine: typewriterEngine,
+            fileStorage: fileStorage,
+            document: document,
             configuration: configuration
+        )
+    }
+
+    func makeHomeDeskViewModel() -> HomeDeskViewModel {
+        HomeDeskViewModel(
+            repository: documentRepository,
+            themeCatalog: .shared,
+            fileStorage: fileStorage
+        )
+    }
+
+    func makeJournalViewModel() -> JournalViewModel {
+        JournalViewModel(
+            repository: documentRepository,
+            fileStorage: fileStorage
         )
     }
 }

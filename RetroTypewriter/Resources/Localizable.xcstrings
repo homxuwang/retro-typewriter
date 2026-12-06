@@ -7,6 +7,546 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复古打字机" } }
       }
     },
+    "tab.home" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "My Desk" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "我的书桌" } }
+      }
+    },
+    "tab.journal" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Journal" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "日记" } }
+      }
+    },
+    "tab.letters" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Letters" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "信件" } }
+      }
+    },
+    "tab.studio" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Studio" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "工作室" } }
+      }
+    },
+    "onboarding.action.skip" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跳过" } }
+      }
+    },
+    "onboarding.action.next" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "继续" } }
+      }
+    },
+    "onboarding.action.start" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter My Desk" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "进入我的书桌" } }
+      }
+    },
+    "onboarding.sample.quote" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Slow down and savor every keystroke." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "放慢脚步，听见每一次敲击落纸的声音。" } }
+      }
+    },
+    "onboarding.step1.tap_hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tap a key to hear the clack" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "轻按上方键帽，试听复古敲击声" } }
+      }
+    },
+    "onboarding.step1.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your Quiet Vintage Desk" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "你的私人复古书桌" } }
+      }
+    },
+    "onboarding.step1.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A cozy mechanical typewriter for daily journaling, heartfelt letters, and slow living." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "融合机械打字机手感、治愈系日记与复古书信的慢生活记录空间。" } }
+      }
+    },
+    "onboarding.step2.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose Paper & Ink" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "挑选你的第一张信纸与油墨" } }
+      }
+    },
+    "onboarding.step2.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You can switch stationery anytime without losing a single word." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "创作过程中可随时切换纸张与色带，绝不丢失正文。" } }
+      }
+    },
+    "onboarding.step3.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Private & Local First" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "纯本地私密保存" } }
+      }
+    },
+    "onboarding.step3.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No accounts, no ads, and no cloud tracking. Every journal entry and photo stays right on your device." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无需注册登录，无广告追踪。你的每一篇日记与生活照片默认仅存于本设备。" } }
+      }
+    },
+    "home.greeting.morning" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Good Morning" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "早安，书桌已备好" } }
+      }
+    },
+    "home.greeting.afternoon" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Good Afternoon" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "午安，慢下来写点什么" } }
+      }
+    },
+    "home.greeting.evening" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Good Evening" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "晚安前，记下今天吧" } }
+      }
+    },
+    "home.greeting.latenight" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quiet Night" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "深夜书桌，安静独处" } }
+      }
+    },
+    "home.mood.today" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mood" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今日心情" } }
+      }
+    },
+    "home.desk.empty_paper" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A fresh sheet is rolled into your platen, waiting for your first line..." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "一张崭新的象牙纸已卷入滚轴，等待你的第一行字……" } }
+      }
+    },
+    "home.action.start_writing" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start Writing" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始写作" } }
+      }
+    },
+    "home.action.continue" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "继续上次" } }
+      }
+    },
+    "home.entry.journal" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Journal" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "写日记" } }
+      }
+    },
+    "home.entry.journal.sub" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily page" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "记录此刻" } }
+      }
+    },
+    "home.entry.letter" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Letter" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "写信" } }
+      }
+    },
+    "home.entry.letter.sub" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Heartfelt note" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "寄语亲友" } }
+      }
+    },
+    "home.entry.postcard" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Postcard" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "明信片" } }
+      }
+    },
+    "home.entry.postcard.sub" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Photo memory" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "旅途定格" } }
+      }
+    },
+    "home.prompt.label" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "TODAY'S PROMPT" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今日写作提示" } }
+      }
+    },
+    "home.prompt.shuffle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Another prompt" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "换一条提示" } }
+      }
+    },
+    "home.prompt.write_now" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write with this prompt" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "以此开始记录" } }
+      }
+    },
+    "home.recent.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recent Pages" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最近作品" } }
+      }
+    },
+    "home.recent.see_all" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "View All" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "查看全部" } }
+      }
+    },
+    "home.recent.empty.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your collection begins here" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "你的手稿收藏从这里开始" } }
+      }
+    },
+    "home.recent.empty.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pages you type are automatically kept safe on your desk." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每一篇敲下的日记与信件都会安静地留在这里。" } }
+      }
+    },
+    "prompt.smile" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What made you smile today?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今天有什么事情让你露出了微笑？" } }
+      }
+    },
+    "prompt.grateful" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What are you grateful for today?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今天你心怀感恩的一件小事是什么？" } }
+      }
+    },
+    "prompt.remember" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What would you like to remember?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "这一刻，你最想留住哪段记忆？" } }
+      }
+    },
+    "prompt.mind" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What is on your mind?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此刻盘旋在你心头的是什么？" } }
+      }
+    },
+    "prompt.note_self" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write a little note to yourself." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "给今天的自己写一张小小的便签吧。" } }
+      }
+    },
+    "prompt.quiet_sound" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What gentle sound stayed with you today?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今天陪伴你的最温柔的声音是什么？" } }
+      }
+    },
+    "prompt.small_joy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Describe one small comfort from today." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "写下今天带给你安慰的一件微小时光。" } }
+      }
+    },
+    "prompt.slow_moment" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "When did time feel wonderfully slow today?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今天哪一个瞬间，让你觉得时间变慢了？" } }
+      }
+    },
+    "mood.picker.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "How Are You Feeling?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此刻的心情" } }
+      }
+    },
+    "mood.action.clear" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear Selection" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "清除选择" } }
+      }
+    },
+    "mood.happy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Happy" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开心" } }
+      }
+    },
+    "mood.calm" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Calm" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "平静" } }
+      }
+    },
+    "mood.excited" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Excited" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "雀跃" } }
+      }
+    },
+    "mood.tired" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tired" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "疲惫" } }
+      }
+    },
+    "mood.sad" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sad" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "低落" } }
+      }
+    },
+    "mood.anxious" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Anxious" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "焦虑" } }
+      }
+    },
+    "mood.grateful" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Grateful" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "感恩" } }
+      }
+    },
+    "mood.ordinary" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ordinary" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "平常" } }
+      }
+    },
+    "weather.sunny" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sunny" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "晴朗" } }
+      }
+    },
+    "weather.cloudy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cloudy" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "多云" } }
+      }
+    },
+    "weather.rainy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rainy" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "小雨" } }
+      }
+    },
+    "weather.snowy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Snowy" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "落雪" } }
+      }
+    },
+    "weather.windy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Windy" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "微风" } }
+      }
+    },
+    "journal.meta.mood" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mood" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "心情" } }
+      }
+    },
+    "journal.meta.weather" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Weather" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "天气" } }
+      }
+    },
+    "journal.meta.tags" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tags" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "标签" } }
+      }
+    },
+    "journal.meta.photo" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Photo" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "照片" } }
+      }
+    },
+    "journal.meta.date" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Entry Date" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "日记日期" } }
+      }
+    },
+    "journal.tags.placeholder" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add a tag..." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "输入自定义标签……" } }
+      }
+    },
+    "journal.tags.add" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "添加" } }
+      }
+    },
+    "journal.tags.suggestions" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Suggested Tags" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "推荐标签" } }
+      }
+    },
+    "journal.action.edit" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "编辑" } }
+      }
+    },
+    "journal.action.favorite" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Favorite" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "收藏" } }
+      }
+    },
+    "journal.action.duplicate" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复制" } }
+      }
+    },
+    "journal.calendar.write_day" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write for This Day" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "写这一天" } }
+      }
+    },
+    "journal.calendar.empty_day" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No entries on this day yet." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "这一天还没有留下日记。" } }
+      }
+    },
+    "journal.empty.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your Journal Is Quiet" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "日记本还是空白的" } }
+      }
+    },
+    "journal.empty.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Capture your first quiet moment with mood, weather, and a vintage page." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "记下今天的天气、心情与文字，开启属于你的治愈手稿集。" } }
+      }
+    },
+    "journal.empty.filtered.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Matching Entries" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "没有找到匹配的日记" } }
+      }
+    },
+    "journal.empty.filtered.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Try a different keyword or clear active filters." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "试试更换关键词，或清除当前的筛选条件。" } }
+      }
+    },
+    "journal.filter.favorites" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Favorites" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "收藏" } }
+      }
+    },
+    "journal.filter.all_moods" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All Moods" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全部心情" } }
+      }
+    },
+    "journal.filter.clear" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear Filters" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "清除筛选" } }
+      }
+    },
+    "journal.search.placeholder" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search titles, words, or tags..." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "搜索日记标题、正文或标签……" } }
+      }
+    },
+    "letters.hub.letter_desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start a vintage letter draft on textured paper." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在复古信纸上起草一封真挚的信件。" } }
+      }
+    },
+    "letters.hub.postcard_desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Draft a travel note ready for postcard styling." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "写下一段旅途记忆与明信片寄语。" } }
+      }
+    },
+    "letters.hub.drafts" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Drafts" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "草稿箱" } }
+      }
+    },
+    "studio.section.stationery" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default Stationery" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "默认纸张与油墨" } }
+      }
+    },
+    "studio.setting.prompts" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Writing Prompts" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "首页每日写作提示" } }
+      }
+    },
+    "studio.setting.appearance" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Appearance" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观模式" } }
+      }
+    },
+    "studio.appearance.system" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "System" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跟随系统" } }
+      }
+    },
+    "studio.appearance.light" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Light" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "浅色书桌" } }
+      }
+    },
+    "studio.appearance.dark" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dark" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "深夜书桌" } }
+      }
+    },
+    "studio.privacy.note" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Local First: All journals, letters, and photos are stored exclusively on your device without tracking or cloud upload." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "本地优先：所有日记、信件与生活照片仅保存于当前设备，无第三方统计与私密内容上传。" } }
+      }
+    },
     "editor.placeholder" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Begin typing on fresh paper..." } },
@@ -151,10 +691,28 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导出预览" } }
       }
     },
+    "export.format.png" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "PNG Image" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "高清 PNG" } }
+      }
+    },
+    "export.format.pdf" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A4 PDF" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "A4 PDF" } }
+      }
+    },
     "export.action.share" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Share PNG" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "分享高清图" } }
+      }
+    },
+    "export.action.share_pdf" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share A4 PDF" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "分享 A4 PDF" } }
       }
     },
     "export.action.save_photos" : {
