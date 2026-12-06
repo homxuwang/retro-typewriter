@@ -133,15 +133,22 @@ struct MainShellView: View {
     }
 
     private func bootstrapState() {
+        let skipOnboarding = ProcessInfo.processInfo.arguments.contains("--skip-onboarding")
         if let settings = try? environment.documentRepository.fetchOrCreateSettings() {
             appAppearance = settings.appearance
+            if skipOnboarding && !settings.hasCompletedOnboarding {
+                settings.hasCompletedOnboarding = true
+                try? environment.documentRepository.save()
+            }
             showingOnboarding = !settings.hasCompletedOnboarding
             environment.typewriterEngine.applySettings(settings)
         }
         // Deferred background cleanup of orphaned media directories (safe >10m age window).
-        Task {
-            try? await Task.sleep(nanoseconds: 5_000_000_000)
-            environment.documentRepository.cleanupOrphanedMedia()
+        if !ProcessInfo.processInfo.arguments.contains("--uitesting") {
+            Task {
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                environment.documentRepository.cleanupOrphanedMedia()
+            }
         }
     }
 }

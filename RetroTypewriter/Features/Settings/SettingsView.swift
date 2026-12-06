@@ -283,6 +283,7 @@ struct SettingsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.acknowledgements")
 
             Divider().background(DesignTokens.Colors.hairlineDivider)
 

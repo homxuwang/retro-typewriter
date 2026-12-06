@@ -193,6 +193,7 @@ struct HomeDeskView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text("typewriter.picker.title"))
+                        .accessibilityIdentifier("home.typewriterBadge")
 
                         Spacer()
                         Circle()
@@ -269,6 +270,7 @@ struct HomeDeskView: View {
                             )
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("home.startWriting")
 
                         // Continue Last Draft (when available)
                         if let draft = viewModel.lastDraft {

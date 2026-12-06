@@ -200,6 +200,7 @@ struct TypewriterEditorView: View {
                 }
                 .buttonStyle(.plain)
                 .frame(minHeight: 44)
+                .accessibilityIdentifier("editor.done")
             } else {
                 Button {
                     viewModel.reloadSavedDocuments()
@@ -291,6 +292,7 @@ struct TypewriterEditorView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("sticker.picker.title"))
+                .accessibilityIdentifier("editor.stickers")
 
                 Button {
                     showingSettingsSheet = true
@@ -310,6 +312,7 @@ struct TypewriterEditorView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("editor.action.customize"))
+                .accessibilityIdentifier("editor.customize")
 
                 Button {
                     viewModel.textController.dismissKeyboard()
@@ -324,6 +327,7 @@ struct TypewriterEditorView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("editor.action.export"))
+                .accessibilityIdentifier("editor.export")
             }
         }
     }

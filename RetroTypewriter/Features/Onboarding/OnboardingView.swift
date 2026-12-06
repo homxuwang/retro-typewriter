@@ -34,6 +34,7 @@ struct OnboardingView: View {
                             .padding(.vertical, 8)
                     }
                     .frame(minHeight: 44)
+                    .accessibilityIdentifier("onboarding.skip")
                 }
                 .padding(.horizontal, DesignTokens.Spacing.md)
 
@@ -72,6 +73,7 @@ struct OnboardingView: View {
                             )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("onboarding.primary")
                 }
                 .padding(.horizontal, DesignTokens.Spacing.lg)
                 .padding(.bottom, DesignTokens.Spacing.xl)

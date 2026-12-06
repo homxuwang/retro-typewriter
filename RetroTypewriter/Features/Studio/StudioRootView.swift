@@ -96,6 +96,7 @@ struct StudioRootView: View {
             .buttonStyle(.plain)
             .frame(minWidth: 44, minHeight: 44)
             .accessibilityLabel(Text("settings.title"))
+            .accessibilityIdentifier("studio.settings")
         }
     }
 
@@ -118,6 +119,7 @@ struct StudioRootView: View {
                     .foregroundStyle(DesignTokens.Colors.warmBrown)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("studio.browseTypewriters")
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
