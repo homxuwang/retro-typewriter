@@ -108,4 +108,21 @@
   2. GitHub Actions `macos-15` 流水线统一校验三项门槛：全量 XCTest（33 项）+ 全量 XCUITest（3 条核心用户路径）+ `Release` 泛型 iOS（`generic/platform=iOS`）编译归档就绪检查。
 - **理由**：在不具备本机自动签名的 CI 环境中，最大化提前暴露 Release 优化编译、Asset Catalog 打包与 UI 回归问题，保障 TestFlight 归档一次成功。
 
+## ADR-019：StoreKit 2 一次性买断与“写作零弹窗 + 既有作品永不锁死”商业红线
+- **日期**：2026-12-06 | **状态**：已采纳（Phase 6 实装）
+- **决策**：
+  1. 采用 `StoreKit2EntitlementService` 管理一次性买断商品 `com.homxuwang.retrotypewriter.pro.lifetime`，本地开发附带 `RetroTypewriter.storekit` 测试配置并在 `project.yml` 中显式排除出正式 App Bundle；
+  2. 编辑器 `EditorSettingsSheet` 仅展示当前已解锁机型与纸张，绝不在用户写作中弹出付费墙；付费入口仅温和呈现于 Studio 典藏横幅、Settings 及主动点击带 `PRO` 徽标的典藏素材时；
+  3. 协议层硬保证 `canEditExistingDocument` 恒返回 `true`，任何历史日记、信件与明信片永不因权限变化被锁定。
+- **理由**：契合慢生活治愈系工具的克制调性，避免订阅疲劳与破坏心流的付费打断，保护独立开发者长期口碑。
+
+## ADR-020：零版权程序化环境白噪音、应用锁安全边界与无破坏性 Schema 演进
+- **日期**：2026-12-06 | **状态**：已采纳（Phase 6 实装）
+- **决策**：
+  1. `AmbientSoundEngine` 采用纯程序化跨边界淡入淡出合成 PCM 缓冲（细雨粉红噪声、壁炉布朗噪声+微噼啪、咖啡馆低通环境声），独立 `.ambient` 混音，零版权风险且 0 KB 音频包体膨胀；
+  2. Face ID / Touch ID 应用锁（`AppLockService`）、环境音偏好与可选 iCloud 同步偏好均以命名空间键值存入 `UserDefaults`，时光信件直接复用 `RetroSchemaV1.LetterMetadata.unlockAt`，实现 v1.0 → v1.1 **零 SwiftData 破坏性迁移**；
+  3. 应用锁诚实界定为“设备级屏幕访问保护（依赖 iOS Data Protection 静态保护）”，不宣称自定义加密。
+- **理由**：零迁移风险保护已升级老用户数据，零外部素材风险降低上架合规成本。
+
+
 

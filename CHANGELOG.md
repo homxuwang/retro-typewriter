@@ -6,6 +6,15 @@
 
 ## [Unreleased]
 
+### Phase 6 — 商业化与进阶体验迭代 (v1.1.0, 2026-12-06)
+#### Added
+- 实现生产级 StoreKit 2 一次性买断服务 `StoreKit2EntitlementService`（`com.homxuwang.retrotypewriter.pro.lifetime`，含交易监听、恢复购买与退款同步）、编辑部风格 `ProUpgradeSheet` 及本地测试配置 `RetroTypewriter.storekit`（已从正式 App Bundle 中排除），确保写作过程零弹窗、用户既有作品永不锁死。
+- 纯配置驱动扩展典藏版 Pro 素材：新增 2 款典藏打字机（酒红丝绒 `tw_burgundy_velvet`、午夜黄铜 `tw_midnight_brass`，合计 5 款）与 2 款限定纸张（烟粉笺纸 `paper_rose_blush`、燕麦亚麻 `paper_oatmeal_linen`，合计 8 款）；原有 MVP 全部素材永久免费。
+- 实现 Face ID / Touch ID 应用锁 `AppLockService` 与复古火漆隐私幕帘 `AppLockOverlayView`（支持设备密码优雅降级，退后台自动锁定），并本地化 `NSFaceIDUsageDescription`。
+- 实现“写给未来的自己”时光信件封存流程：`FutureLetterNotificationService`（纯本地 `UserNotifications` 定时提醒）、`EnvelopeCustomizationView` 解封日期选择器及 `LetterPreviewView` 时光封存幕帘（支持二次确认提前拆封）。
+- 实现零版权实时合成环境白噪音引擎 `AmbientSoundEngine`（窗外细雨 / 壁炉轻响 / 午后咖啡馆，`.ambient` 混音不打断音乐），接入设置页与编辑器定制抽屉。
+- 新增可选 iCloud 私有同步就绪检查服务 `CloudSyncService`（默认关闭，坚守 Local-First）；`Localizable.xcstrings` 扩至 366 条双语键值；新增 `Phase6CommercialAndRitualsTests`（5 项单测），Xcode 16.4 CI（Run `#47718592541`）0 警告一次通过 **38/38 单测 + 3/3 XCUITest + Release Generic iOS 归档编译**。
+
 ### Phase 5 — MVP 验收与 App Store 上架准备 (v1.0.0, 2026-12-06)
 #### Added
 - 绘制并合入原创 `1024×1024` 不透明 RGB 复古打字机应用图标 `AppIcon-1024.png` 至 `AppIcon.appiconset`。
